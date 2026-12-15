@@ -341,7 +341,7 @@ async function fetchDay(key) {
   const q = new URLSearchParams({ reservationTypeId: 6, locationId: LOC, date: `${key}T00:00:00.000Z` });
   [60, 90, 120].forEach(p => q.append("playingTimes[]", p));
   const r = await fetch(`${API}/locations/search?${q}`, { headers: { "X-FederationID": ORG, "X-OrganisationId": ORG }, signal: AbortSignal.timeout(15000) });
-  if (!r.ok) throw new Error(r.status);
+  if (!r.ok) throw Object.assign(new Error(r.status), { status: r.status });
   const courts = [];
   for (const c of (await r.json())[0]?.inventoryItemsTimeSlots ?? []) {
     const type = TYPES[c.inventoryItemType?.id]; if (!type) continue;
@@ -572,13 +572,21 @@ async function share() {
   try { await navigator.clipboard.writeText(text); toast("Bericht gekopieerd, plak het in de groep"); } catch { toast("Kopiëren lukt hier niet"); }
 }
 
+// the booking service now and then answers with a brief server error: wait a moment and try again, twice at most
+async function tryDay(k) {
+  for (let n = 0; ; n++) {
+    try { return await fetchDay(k); }
+    catch (e) { if (n === 2 || e.status >= 400 && e.status < 500) throw e; await new Promise(f => setTimeout(f, (n ? 2500 : 800) + Math.random() * 600)); }
+  }
+}
+
 async function load() {
   lastLoad = Date.now(); loaded = false; loadWx();
   const queue = dayList().map(ymd), total = queue.length; let left = total, bad = 0;
   $("stxt").textContent = "Velden ophalen…"; $("reload").disabled = true;
-  await Promise.all(Array.from({ length: 6 }, async () => {
+  await Promise.all(Array.from({ length: 4 }, async () => {
     while (queue.length) { const k = queue.shift();
-      try { data[k] = await fetchDay(k); } catch { data[k] ??= null; bad++; }
+      try { data[k] = await tryDay(k); } catch { data[k] ??= null; bad++; }
       if (--left === 0) loaded = everLoaded = true;
       renderSoon(); }
   }));
