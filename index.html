@@ -173,60 +173,27 @@ dialog::backdrop{background:#062a3399}
 #dcancel{flex:1;min-height:48px;border-radius:14px;font-weight:600;font-size:17px;background:var(--dune)}
 #toast{position:fixed;left:50%;bottom:24px;translate:-50% 0;background:var(--ink);color:var(--sand);padding:10px 18px;border-radius:999px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:10;white-space:nowrap}
 #toast.on{opacity:1}
+.photo{margin:0 auto 14px}
+.photo img{display:block;width:100%;height:clamp(150px,26vw,300px);object-fit:cover;object-position:42% 50%;border-radius:20px}
+.photo figcaption{font-size:13px;color:var(--mute);margin-top:5px}
 footer{padding-block:6px 40px;font-size:14px;color:var(--mute)}
 footer p{max-width:70ch;margin:0}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* variant */
+header{height:clamp(150px,17vw,220px);background:var(--sun);color:#0b2f38}
+header .wrap{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding-block:0;padding-right:16px;z-index:1}
+h1{font-size:clamp(42px,6vw,74px)}
+.meta{font-weight:500;line-height:1.3;margin-top:8px}
+.meta b,.meta span{display:block}
+.meta b{font-weight:700;font-size:17px}
+.ph{position:absolute;right:0;top:0;width:56%;height:100%;object-fit:cover;object-position:46% 45%;clip-path:polygon(24% 0,100% 0,100% 100%,0 100%);filter:brightness(1.12) saturate(1.15)}
+.filters{padding-top:16px}
+@media(max-width:619px){.ph{width:50%}h1{font-size:40px}}
 </style>
 </head>
 <body>
-<header>
-  <div class="wrap">
-    <h1>Beachradar</h1>
-    <p class="meta">Zeehaenkade, Utrecht</p>
-  </div>
-  <svg class="scene" viewBox="0 0 230 130" aria-hidden="true">
-    <defs>
-      <clipPath id="bc"><circle cx="100" cy="100" r="96"/></clipPath>
-      <clipPath id="bp"><ellipse cx="66" cy="100" rx="70" ry="118"/></clipPath>
-      <linearGradient id="bo" x1="0" y1="0" x2="0" y2="1"><stop offset=".1" stop-color="#ffb52e"/><stop offset=".5" stop-color="#ff6a34"/><stop offset=".9" stop-color="#e83568"/></linearGradient>
-      <linearGradient id="bf" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient>
-      <mask id="bm"><rect x="134" width="36" height="200" fill="url(#bf)"/></mask>
-      <pattern id="bd" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.7" fill="#ff5f3a"/></pattern>
-      <radialGradient id="bs" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#050b2e" stop-opacity=".42"/></radialGradient>
-    
-      <pattern id="mesh" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M8 0H0V8" fill="none" stroke="#fffaf0" stroke-opacity=".75"/></pattern>
-    </defs>
-    <rect x="18" y="35" width="196" height="38" fill="url(#mesh)"/>
-    <path d="M18 33H214" stroke="#fffaf0" stroke-width="6"/>
-    <path d="M18 74H214" stroke="#fffaf0" stroke-width="3.5"/>
-    <path d="M33 30V75M199 30V75" stroke="#fffaf0" stroke-width="4"/>
-    <path d="M33 30V3M199 30V3" stroke="#fffaf0" stroke-width="3" stroke-linecap="round"/>
-    <path d="M33 29V5M199 29V5" stroke="#e8363a" stroke-width="3" stroke-dasharray="4.5 4.5"/>
-    <g fill="#ffc81e"><rect x="10" y="22" width="9" height="108" rx="3"/><rect x="211" y="22" width="9" height="108" rx="3"/><rect x="6.5" y="70" width="16" height="60" rx="5"/><rect x="207.5" y="70" width="16" height="60" rx="5"/></g>
-    <g fill="#d99f00"><rect x="16" y="24" width="3" height="46"/><rect x="217" y="24" width="3" height="46"/><rect x="18" y="72" width="4.5" height="58" rx="2"/><rect x="219" y="72" width="4.5" height="58" rx="2"/></g>
-    <svg x="112" y="1" width="38" height="38" viewBox="0 0 200 200">
-    <g clip-path="url(#bc)">
-      <g transform="rotate(-20 100 100)">
-        <rect x="-40" y="-40" width="280" height="280" fill="#1c3fae"/>
-        <path d="M162 -40Q196 100 162 240H240V-40Z" fill="url(#bo)"/>
-        <rect x="130" y="-40" width="44" height="280" fill="url(#bd)" mask="url(#bm)"/>
-        <g clip-path="url(#bp)">
-          <rect x="-40" y="-40" width="280" height="280" fill="#fff"/>
-          <path d="M-40 82Q80 58 200 82V122Q80 146 -40 122Z" fill="#ffc81e"/>
-          <path d="M-40 82Q80 58 200 82M-40 122Q80 146 200 122" fill="none" stroke="#0e1a4a" stroke-opacity=".28" stroke-width="1.5"/>
-        </g>
-        <ellipse cx="66" cy="100" rx="70" ry="118" fill="none" stroke="#0e1a4a" stroke-opacity=".3" stroke-width="1.5"/>
-      </g>
-      <circle cx="100" cy="100" r="96" fill="url(#bs)"/>
-    </g>
-    <circle cx="100" cy="100" r="96" fill="none" stroke="#0e1a4a" stroke-width="3"/>
-  </svg>
-  </svg>
-  <svg class="shore" viewBox="0 0 1200 26" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M0 10C200 2 380 17 620 9S1020 3 1200 10V26H0Z" fill="var(--sand)"/>
-    <path d="M0 18C200 10 380 25 620 17S1020 11 1200 18" fill="none" stroke="#1c4fc4" stroke-width="3" vector-effect="non-scaling-stroke"/>
-  </svg>
-</header>
+<header><img class="ph" src="sportbox.jpg" alt=""><div class="wrap"><h1>Beachradar</h1><p class="meta"><b>The Sport Box</b><span>Zeehaenkade 68, Utrecht</span></p></div></header>
 
 <main class="wrap">
   <div class="filters">
@@ -250,7 +217,7 @@ footer p{max-width:70ch;margin:0}
 </main>
 
 <footer class="wrap">
-  <p>Gemaakt door Richard, voor de beachers van de Sportbox. Onofficieel: de tijden komen live van Peakz Padel, boeken doe je daar. Weer: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>.</p>
+  <p>Gemaakt door Richard, voor de beachers van <a href="https://thesportbox.nl/" target="_blank" rel="noopener">The Sport Box</a>. Onofficieel: de tijden komen live van Peakz Padel, boeken doe je daar. Foto: The Sport Box. Weer: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>.</p>
 </footer>
 
 <dialog id="dlg" aria-labelledby="dlgt">
@@ -305,7 +272,7 @@ function rel(k) { const n = Math.round((toDate(k) - today0()) / 864e5); return n
 day = ymd(today0());
 
 // daily forecast for Utrecht from Open-Meteo (free, no key); the page works the same without it
-const WX = "https://api.open-meteo.com/v1/forecast?latitude=52.07&longitude=5.10&daily=weather_code,temperature_2m_max,precipitation_probability_max,wind_speed_10m_max&timezone=Europe%2FAmsterdam&forecast_days=16";
+const WX = "https://api.open-meteo.com/v1/forecast?latitude=52.065&longitude=5.11&daily=weather_code,temperature_2m_max,precipitation_probability_max,wind_speed_10m_max&timezone=Europe%2FAmsterdam&forecast_days=16";
 const wx = {};
 const wxKind = c => c === 0 ? ["sun", "zonnig"] : c <= 2 ? ["part", "half bewolkt"] : c === 3 ? ["cloud", "bewolkt"] : c <= 48 ? ["fog", "mist"] : c <= 57 ? ["drizzle", "motregen"] : c <= 67 ? ["rain", "regen"] : c <= 77 ? ["snow", "sneeuw"] : c <= 82 ? ["rain", "buien"] : c <= 86 ? ["snow", "sneeuwbuien"] : ["storm", "onweer"];
 const CLOUD = `<path d="M6.5 17.5a3.8 3.8 0 0 1-.4-7.6 5.2 5.2 0 0 1 10-1.3 4.5 4.5 0 0 1 .9 8.9Z"/>`, HIGH = `<g fill="var(--cloud)" transform="translate(0 -3.5)">${CLOUD}</g>`;
@@ -490,7 +457,7 @@ const wide = () => matchMedia("(min-width:980px)").matches;
 // below 980px the day view is a sheet over the page: keep keyboard and screen reader inside it
 function modal() {
   const on = document.documentElement.classList.contains("open") && !wide(), el = $("day");
-  document.querySelectorAll("header,.filters,.cols>section:first-child,footer").forEach(n => { n.inert = on; });
+  document.querySelectorAll("header,.filters,.cols>section:first-child,.photo,footer").forEach(n => { n.inert = on; });
   if (on) { el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); } else { el.removeAttribute("role"); el.removeAttribute("aria-modal"); }
   return on;
 }
