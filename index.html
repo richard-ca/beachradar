@@ -122,7 +122,11 @@ h2{font:700 26px/1.1 "Barlow Condensed",Barlow,sans-serif;margin:0}
 #day p{margin:0}
 .hint{font-size:15px;color:var(--mute)}
 .lanes{display:flex;gap:5px}
-.dg{flex:none;width:36px;padding-top:44px}
+.dg{flex:none;width:38px}
+.dg span{display:block;height:44px;position:sticky;top:var(--dt,66px);z-index:3;background:var(--card)}
+.dg .wxi{display:inline-block;width:19px;height:19px;margin:3px 1px 0 -2px;vertical-align:-5px}
+.dg i{white-space:nowrap}
+.dg b{color:var(--ink);font-weight:700}
 .dg i{height:calc(var(--hd)*2)}
 .lc{flex:1}
 .lc.gap{margin-left:10px}
@@ -273,7 +277,7 @@ day = ymd(today0());
 
 // forecast for the venue from Open-Meteo (free, no key); the page works the same without it.
 // Its daily weather code is the worst hour of the whole day and night, so summarise the hours people play instead.
-const WX = "https://api.open-meteo.com/v1/forecast?latitude=52.065&longitude=5.11&hourly=weather_code,temperature_2m,precipitation,precipitation_probability,wind_speed_10m&daily=sunshine_duration,daylight_duration&timezone=Europe%2FAmsterdam&forecast_days=8";   // today and the next 7 days; beyond that a single model run says little
+const WX = "https://api.open-meteo.com/v1/forecast?latitude=52.065&longitude=5.11&hourly=weather_code,temperature_2m,precipitation,precipitation_probability,wind_speed_10m,is_day&daily=sunshine_duration,daylight_duration&timezone=Europe%2FAmsterdam&forecast_days=8";   // today and the next 7 days; beyond that a single model run says little
 const WX0 = 8, WX1 = 23;                // playing hours used for the weather summary
 const wx = {};
 const wxKind = c => c === 0 ? ["sun", "zonnig"] : c <= 2 ? ["part", "half bewolkt"] : c === 3 ? ["cloud", "bewolkt"] : c <= 48 ? ["fog", "mist"] : c <= 57 ? ["drizzle", "wat regen"] : c <= 67 ? ["rain", "regen"] : c <= 77 ? ["snow", "sneeuw"] : c <= 82 ? ["shower", "kans op een bui"] : c <= 86 ? ["snow", "sneeuwbuien"] : ["storm", "onweer"];
@@ -282,6 +286,8 @@ const drops = d => `<path d="${d}" stroke="var(--drop)" stroke-width="2.2" strok
 const WXI = {
   sun: `<circle cx="12" cy="12" r="4.6" fill="#ffc81e"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3 7 7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7" stroke="#ffc81e" stroke-width="2.2" stroke-linecap="round"/>`,
   part: `<circle cx="16.5" cy="7.5" r="4.4" fill="#ffc81e"/><g fill="var(--cloud)" transform="translate(-1.5 2)">${CLOUD}</g>`,
+  moon: `<path d="M15.5 4.2a8 8 0 1 0 5 11.3A7 7 0 0 1 15.5 4.2Z" fill="#ffc81e"/>`,
+  partn: `<path d="M16.8 2.6a5 5 0 1 0 4.4 7.6 4.6 4.6 0 0 1-4.4-7.6Z" fill="#ffc81e"/><g fill="var(--cloud)" transform="translate(-1.5 2)">${CLOUD}</g>`,
   cloud: `<g fill="var(--cloud)">${CLOUD}</g>`,
   fog: `<path d="M4 8.5h16M4 12.5h16M6.5 16.5h11" fill="none" stroke="var(--cloud)" stroke-width="2.4" stroke-linecap="round"/>`,
   drizzle: HIGH + drops("M9.8 16.6l-1.1 3.4M14.8 16.6l-1.1 3.4"),
@@ -290,7 +296,7 @@ const WXI = {
   snow: HIGH + `<g fill="var(--drop)"><circle cx="7.5" cy="18" r="1.5"/><circle cx="12" cy="20" r="1.5"/><circle cx="16.5" cy="18" r="1.5"/></g>`,
   storm: HIGH + `<path d="M12.8 13.2 9 18.6h3l-1 3.9 4.4-5.6h-3l1.6-3.7Z" fill="#ffc81e"/>`,
 };
-const wxIcon = c => `<svg class="wxi" viewBox="0 0 24 24" aria-hidden="true">${WXI[wxKind(c)[0]]}</svg>`;
+const wxIcon = (c, night) => { const k = wxKind(c)[0]; return `<svg class="wxi" viewBox="0 0 24 24" aria-hidden="true">${WXI[night ? { sun: "moon", part: "partn", shower: "rain" }[k] ?? k : k]}</svg>`; };
 const bft = kmh => { const i = [1, 6, 12, 20, 29, 39, 50, 62, 75, 89, 103, 118].findIndex(v => kmh < v); return i < 0 ? 12 : i; };
 const wxLine = w => `${wxKind(w.code)[1]}, ${w.t}°` + (w.rain != null ? `, ${w.rain}% regen` : "") + (w.bft != null ? `, wind ${w.bft} Bft` : "");
 function wxDay(hours, sun) {
@@ -306,13 +312,26 @@ function wxDay(hours, sun) {
     : sun == null ? 3 : sun > .6 && n(c => c <= 1) >= codes.length / 2 ? 0 : sun > .2 ? 1 : 3;
   return { code, t: Math.round(max("temperature_2m")), rain: max("precipitation_probability"), bft: max("wind_speed_10m") == null ? null : bft(max("wind_speed_10m")) };
 }
+// weather during a chosen block: the wettest hour decides the icon, otherwise the first hour
+function wxBlock(key, i, dur) {
+  const h = wx[key]?.h; if (!h) return "";
+  const a = H0 + i / 2, hs = []; for (let k = Math.floor(a); k < a + dur / 60; k++) if (h[k]) hs.push(h[k]);
+  if (!hs.length) return "";
+  const top = hs.reduce((x, y) => y.code > 48 && y.code > x.code ? y : x), mx = k => { const v = hs.map(o => o[k]).filter(q => q != null); return v.length ? Math.max(...v) : null; };
+  return wxIcon(top.code, top.night) + `<span>${tl(i)}–${tl(i + dur / 30)}: ${Math.round(hs.reduce((q, o) => q + o.t, 0) / hs.length)}°` + (mx("rain") != null ? `, ${mx("rain")}% regen` : "") + (mx("wind") != null ? `, ${bft(mx("wind"))} Bft` : "") + "</span>";
+}
 async function loadWx() {
   try {
-    const j = await (await fetch(WX, { signal: AbortSignal.timeout(10000) })).json(), H = j.hourly, D = j.daily, days = {};
-    H.time.forEach((t, i) => { const h = +t.slice(11, 13); if (h >= WX0 && h < WX1) (days[t.slice(0, 10)] ??= []).push(Object.fromEntries(Object.keys(H).map(k => [k, H[k][i]]))); });
+    const j = await (await fetch(WX, { signal: AbortSignal.timeout(10000) })).json(), H = j.hourly, D = j.daily, days = {}, hrs = {};
+    H.time.forEach((t, i) => { const h = +t.slice(11, 13);
+      if (H.weather_code[i] != null && H.temperature_2m[i] != null) {
+        const rain = H.precipitation_probability[i], c = H.weather_code[i];
+        (hrs[t.slice(0, 10)] ??= {})[h] = { code: c > 48 && (rain ?? 100) < 20 ? 3 : c, t: H.temperature_2m[i], rain, wind: H.wind_speed_10m[i], night: !H.is_day[i] };
+      }
+      if (h >= WX0 && h < WX1) (days[t.slice(0, 10)] ??= []).push(Object.fromEntries(Object.keys(H).map(k => [k, H[k][i]]))); });
     D.time.forEach((k, i) => {
       const w = wxDay(days[k] ?? [], D.sunshine_duration[i] == null || !D.daylight_duration[i] ? null : D.sunshine_duration[i] / D.daylight_duration[i]);
-      if (w) wx[k] = w; else delete wx[k];
+      if (w) wx[k] = { ...w, h: hrs[k] }; else delete wx[k];
     });
     renderSoon();
   } catch {}
@@ -409,15 +428,15 @@ function also(r, o) {
   const g = { in: [], out: [] };
   r.cs.forEach(p => { if (p !== o && p.c.s[sel.i]?.[sel.dur] != null) g[p.c.type].push(p.c.name.replace("Veld ", "")); });
   const n = g.in.length + g.out.length, mixed = F.where === "all";
-  return n ? listNl(["in", "out"].filter(t => g[t].length).map(t => `Veld ${listNl(g[t])}${mixed ? (t === "in" ? " binnen" : " buiten") : ""}`)) + (n > 1 ? " zijn" : " is") + " dan ook vrij." : "";
+  return n ? listNl(["in", "out"].filter(t => g[t].length).map(t => `Veld ${listNl(g[t])}${mixed ? (t === "in" ? " binnen" : " buiten") : ""}`)) + " ook vrij." : "";
 }
 const slotHash = () => day + (sel && sel.key === day ? `_veld${sel.name.replace(/\D/g, "")}_${tl(sel.i).replace(":", "")}_${sel.dur}` : "");
 
 function renderDay() {
   const el = $("day"), r = calc(day), d = toDate(day), y = el.scrollTop;
-  let h = `<div class="dtop"><div><h2>${esc(fLong.format(d))}</h2><p class="dwx">${wx[day] ? wxIcon(wx[day].code) + wxLine(wx[day]).replace(/^./, c => c.toUpperCase()) : ""}</p></div><button id="dclose" aria-label="Sluiten">×</button></div>
-    <div class="seg dwhere" role="group" aria-label="Binnen of buiten">${[["in", "Binnen"], ["out", "Buiten"], ["all", "Alles"]].map(([v, t]) => `<button data-v="${v}" aria-pressed="${v === F.where}">${t}</button>`).join("")}</div>`;
   const o = selCourt(r); if (!o && sel?.key === day && data[day] !== undefined) sel = null;
+  let h = `<div class="dtop"><div><h2>${esc(fLong.format(d))}</h2><p class="dwx">${o && wxBlock(day, sel.i, sel.dur) || (wx[day] ? wxIcon(wx[day].code) + wxLine(wx[day]).replace(/^./, c => c.toUpperCase()) : "")}</p></div><button id="dclose" aria-label="Sluiten">×</button></div>
+    <div class="seg dwhere" role="group" aria-label="Binnen of buiten">${[["in", "Binnen"], ["out", "Buiten"], ["all", "Alles"]].map(([v, t]) => `<button data-v="${v}" aria-pressed="${v === F.where}">${t}</button>`).join("")}</div>`;
   const tail = `<div style="height:8px"></div>`;
   if (data[day] === undefined) h += `<p class="hint">Velden ophalen…</p>` + tail;
   else if (!r) h += `<p class="hint">Deze dag kon niet worden opgehaald. Kies Ververs boven de kalender.</p>` + tail;
@@ -425,7 +444,7 @@ function renderDay() {
   else {
     const lo = r.lev.findIndex(v => v), hi = r.lev.findLastIndex(v => v) + 1;
     const r0 = Math.max(lo - lo % 2 - 2, 0), r1 = Math.min(hi + hi % 2 + 2, T + 1), R = r1 - r0;
-    h += `<div class="lanes" style="--r:${R}"><div class="dg" aria-hidden="true">${Array.from({ length: Math.ceil(R / 2) }, (_, i) => `<i>${pad(H0 + r0 / 2 + i)}:00</i>`).join("")}</div>`;
+    h += `<div class="lanes" style="--r:${R}"><div class="dg" aria-hidden="true"><span></span>${Array.from({ length: Math.ceil(R / 2) }, (_, i) => { const hr = H0 + r0 / 2 + i, w = wx[day]?.h?.[hr]; return `<i>${pad(hr)}:00${w ? `<br>${wxIcon(w.code, w.night)}<b>${Math.round(w.t)}°</b>` : ""}</i>`; }).join("")}</div>`;
     r.cs.forEach((p, ci) => {
       let bl = "";
       for (let i = r0; i < r1;) { if (!p.free[i]) { i++; continue; } let j = i; while (j <= T && p.free[j]) j++;
