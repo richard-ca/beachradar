@@ -271,10 +271,12 @@ const link = (k, type, dur) => `https://www.peakzpadel.nl/reserveren/court-booki
 function rel(k) { const n = Math.round((toDate(k) - today0()) / 864e5); return n === 0 ? "vandaag" : n === 1 ? "morgen" : fMid.format(toDate(k)).replace(".", ""); }
 day = ymd(today0());
 
-// daily forecast for Utrecht from Open-Meteo (free, no key); the page works the same without it
-const WX = "https://api.open-meteo.com/v1/forecast?latitude=52.065&longitude=5.11&daily=weather_code,temperature_2m_max,precipitation_probability_max,wind_speed_10m_max&timezone=Europe%2FAmsterdam&forecast_days=16";
+// forecast for the venue from Open-Meteo (free, no key); the page works the same without it.
+// Its daily weather code is the worst hour of the whole day and night, so summarise the hours people play instead.
+const WX = "https://api.open-meteo.com/v1/forecast?latitude=52.065&longitude=5.11&hourly=weather_code,temperature_2m,precipitation,precipitation_probability,wind_speed_10m&daily=sunshine_duration,daylight_duration&timezone=Europe%2FAmsterdam&forecast_days=16";
+const WX0 = 8, WX1 = 23;                // playing hours used for the weather summary
 const wx = {};
-const wxKind = c => c === 0 ? ["sun", "zonnig"] : c <= 2 ? ["part", "half bewolkt"] : c === 3 ? ["cloud", "bewolkt"] : c <= 48 ? ["fog", "mist"] : c <= 57 ? ["drizzle", "motregen"] : c <= 67 ? ["rain", "regen"] : c <= 77 ? ["snow", "sneeuw"] : c <= 82 ? ["rain", "buien"] : c <= 86 ? ["snow", "sneeuwbuien"] : ["storm", "onweer"];
+const wxKind = c => c === 0 ? ["sun", "zonnig"] : c <= 2 ? ["part", "half bewolkt"] : c === 3 ? ["cloud", "bewolkt"] : c <= 48 ? ["fog", "mist"] : c <= 57 ? ["drizzle", "wat regen"] : c <= 67 ? ["rain", "regen"] : c <= 77 ? ["snow", "sneeuw"] : c <= 82 ? ["rain", "buien"] : c <= 86 ? ["snow", "sneeuwbuien"] : ["storm", "onweer"];
 const CLOUD = `<path d="M6.5 17.5a3.8 3.8 0 0 1-.4-7.6 5.2 5.2 0 0 1 10-1.3 4.5 4.5 0 0 1 .9 8.9Z"/>`, HIGH = `<g fill="var(--cloud)" transform="translate(0 -3.5)">${CLOUD}</g>`;
 const drops = d => `<path d="${d}" stroke="var(--drop)" stroke-width="2.2" stroke-linecap="round"/>`;
 const WXI = {
@@ -290,10 +292,26 @@ const WXI = {
 const wxIcon = c => `<svg class="wxi" viewBox="0 0 24 24" aria-hidden="true">${WXI[wxKind(c)[0]]}</svg>`;
 const bft = kmh => { const i = [1, 6, 12, 20, 29, 39, 50, 62, 75, 89, 103, 118].findIndex(v => kmh < v); return i < 0 ? 12 : i; };
 const wxLine = w => `${wxKind(w.code)[1]}, ${w.t}°` + (w.rain != null ? `, ${w.rain}% regen` : "") + (w.bft != null ? `, wind ${w.bft} Bft` : "");
+function wxDay(hours, sun) {
+  const val = k => hours.map(h => h[k]).filter(v => v != null), max = k => val(k).length ? Math.max(...val(k)) : null;
+  const codes = val("weather_code"); if (codes.length < 10 || !val("temperature_2m").length) return null;
+  const mm = val("precipitation").reduce((a, b) => a + b, 0), wet = val("precipitation").filter(v => v >= .1).length, n = f => codes.filter(f).length;
+  const likely = (max("precipitation_probability") ?? 100) >= 30;   // no rain icon next to a small chance of rain
+  const code = likely && n(c => c >= 95) ? 95
+    : likely && mm >= .3 && n(c => c >= 71 && c <= 77 || c === 85 || c === 86) >= 2 ? 71
+    : likely && mm >= 2 ? 61 : likely && mm >= .3 && wet >= 2 ? 51
+    : n(c => c === 45 || c === 48) > codes.length / 2 ? 45
+    : sun == null ? 3 : sun > .6 ? 0 : sun > .2 ? 1 : 3;
+  return { code, t: Math.round(max("temperature_2m")), rain: max("precipitation_probability"), bft: max("wind_speed_10m") == null ? null : bft(max("wind_speed_10m")) };
+}
 async function loadWx() {
   try {
-    const d = (await (await fetch(WX, { signal: AbortSignal.timeout(10000) })).json()).daily;
-    d.time.forEach((k, i) => { if (d.weather_code[i] != null && d.temperature_2m_max[i] != null) wx[k] = { code: d.weather_code[i], t: Math.round(d.temperature_2m_max[i]), rain: d.precipitation_probability_max[i], bft: d.wind_speed_10m_max[i] == null ? null : bft(d.wind_speed_10m_max[i]) }; });
+    const j = await (await fetch(WX, { signal: AbortSignal.timeout(10000) })).json(), H = j.hourly, D = j.daily, days = {};
+    H.time.forEach((t, i) => { const h = +t.slice(11, 13); if (h >= WX0 && h < WX1) (days[t.slice(0, 10)] ??= []).push(Object.fromEntries(Object.keys(H).map(k => [k, H[k][i]]))); });
+    D.time.forEach((k, i) => {
+      const w = wxDay(days[k] ?? [], D.sunshine_duration[i] == null || !D.daylight_duration[i] ? null : D.sunshine_duration[i] / D.daylight_duration[i]);
+      if (w) wx[k] = w; else delete wx[k];
+    });
     renderSoon();
   } catch {}
 }
