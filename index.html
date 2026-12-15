@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beachradar</title>
+<meta name="description" content="Wanneer zijn de beachvolleybalvelden bij Zeehaenkade in Utrecht vrij? Live overzicht voor binnen en buiten.">
+<meta property="og:title" content="Beachradar">
+<meta property="og:description" content="Wanneer zijn de beachvolleybalvelden bij Zeehaenkade in Utrecht vrij? Live overzicht voor binnen en buiten.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--h:18px;--hd:26px;
+  --sand:light-dark(#f6ead0,#062a33);
+  --card:light-dark(#fffaf0,#0b3945);
+  --dune:light-dark(#e9d8b4,#124a56);
+  --sea:#00697a;
+  --ink:light-dark(#0b2f38,#f3ead6);
+  --mute:light-dark(#6b6552,#93b3b6);
+  --sun:#ffc81e;
+  --coral:#ff5f3a;
+  --l1:light-dark(#86d9ce,#2a8a92);--l1t:light-dark(#0b2f38,#f3fbfa);--l1b:light-dark(#008996,transparent);
+  --cloud:light-dark(#6f8d94,#e3ecee);--drop:light-dark(#1c6fd6,#62b6ff);
+  --l2:light-dark(#008996,#6fd9cd);--l2t:light-dark(#fff,#062a33);
+  --l3:light-dark(#0b2f38,#f3ead6);--l3t:light-dark(#ffc81e,#062a33);
+}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--sand);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px;box-shadow:0 0 0 2px var(--sun)}
+#day:focus{outline:none;box-shadow:none}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
+@media(max-width:619px){:root{--h:14px}}
+
+
+/* header */
+header{background:var(--sea);color:#fffaf0;position:relative;overflow:hidden}
+header .wrap{position:relative;padding-block:clamp(12px,2vw,22px) calc(clamp(12px,2vw,22px) + 20px);padding-right:190px}
+h1{font:800 clamp(32px,5vw,52px)/.95 "Barlow Condensed",Barlow,sans-serif;margin:0;letter-spacing:-.01em}
+.meta{margin:4px 0 0;font-size:15px}
+.scene{position:absolute;right:max(8px,3vw);bottom:4px;height:calc(100% - 6px);width:auto}
+@media(max-width:359px){.scene{height:62%}header .wrap{padding-right:120px}}
+.shore{position:absolute;left:0;bottom:-1px;width:100%;height:26px}
+.err{background:var(--coral);color:#0b2f38;border-radius:12px;padding:10px 14px;margin:0 0 10px;font-weight:600;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
+.err[hidden]{display:none}
+.err button{text-decoration:underline;text-underline-offset:3px;min-height:36px;font-weight:700}
+
+#reload{display:flex;align-items:center;gap:7px;min-height:36px;padding:0 14px;border-radius:999px;background:var(--dune);color:var(--ink);font-weight:600;font-size:15px}
+#reload svg{width:16px;height:16px}
+#reload:disabled{opacity:.5;cursor:default}
+@media(prefers-reduced-motion:no-preference){#reload:disabled svg{animation:spin 1s linear infinite}}
+@keyframes spin{to{rotate:360deg}}
+
+/* filters */
+.filters{display:flex;gap:8px;padding-block:12px 0}
+.filters .seg{align-items:center}
+.filters #f-where{flex:1.2 1 0}.filters #f-dur{flex:1 1 0}
+.filters .seg button{flex:1;min-height:38px;padding:0 3px;font-size:15px}
+.filters .seg span{font-weight:600;font-size:14px;color:var(--mute);padding:0 4px 0 8px}
+@media(max-width:399px){.filters .seg button{font-size:14px}}
+@media(min-width:620px){.filters #f-where,.filters #f-dur{flex:none}.filters .seg button{flex:none;padding:0 14px}}
+.seg{display:flex;background:var(--dune);border-radius:12px;padding:3px}
+.seg button{border-radius:9px;padding:0 13px;min-height:40px;font-weight:600;font-size:15px;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--sand)}
+.seg button:disabled{opacity:.35;cursor:default}
+
+/* layout */
+.cols{display:grid;gap:26px;padding-block:14px 30px}
+h2{font:700 26px/1.1 "Barlow Condensed",Barlow,sans-serif;margin:0}
+.sub{font-size:14px;color:var(--mute);margin:3px 0 10px}
+
+/* calendar */
+.chead{display:flex;gap:6px 12px;align-items:center}
+.chead h2{flex:1}
+.key{display:flex;gap:2px 12px;flex-wrap:wrap;align-items:center;font-size:14px;margin:8px 0 6px}
+#stxt{margin-left:auto;color:var(--mute)}
+.key i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:5px}
+.key i.l0{background:var(--card);box-shadow:inset 0 0 0 1px var(--mute)}
+.nav{display:none;gap:6px;align-items:center}
+@media(min-width:620px){.nav{display:flex}}
+#rng{font:600 16px/1 "Barlow Condensed",sans-serif;color:var(--mute);white-space:nowrap;margin-right:4px}
+.nav button{width:36px;height:36px;border-radius:50%;background:var(--dune);font:700 22px/1 "Barlow Condensed",sans-serif}
+.nav button:disabled{opacity:.35;cursor:default}
+.cal{display:flex;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:10px;--c:7;--dhh:92px}
+@media(min-width:620px){.cal{--c:10}}
+@media(min-width:1100px){.cal{--c:14}}
+.gut{flex:none;width:38px;position:sticky;left:0;z-index:2;background:var(--sand);padding-top:var(--dhh)}
+#mon{position:absolute;top:0;left:0;font:700 15px/13px "Barlow Condensed",sans-serif}
+.gut i,.dg i{display:block;font:600 13px/1 "Barlow Condensed",sans-serif;color:var(--mute);font-style:normal;transform:translateY(-6px)}
+.gut i{height:calc(var(--h)*2)}
+.col{flex:0 0 calc((100% - 38px)/var(--c));scroll-snap-align:start;scroll-margin-left:38px;display:block;text-align:center;padding:0 1px}
+.col.mon{border-left:2px solid var(--dune)}
+.dh{display:block;height:var(--dhh);line-height:1}
+.dh small{display:block;font-size:13px;color:var(--mute);font-weight:500}
+.col.we .dh small{color:var(--ink);font-weight:700}
+.dh b{display:inline-block;font:800 22px/26px "Barlow Condensed",sans-serif;min-width:26px;border-radius:13px;padding:0 4px;margin-top:2px}
+.wxi{display:block;width:26px;height:26px;margin:3px auto 0}
+.dh u{display:block;font:700 15px/16px "Barlow Condensed",sans-serif;text-decoration:none}
+.col.today .dh b{background:var(--sun);color:#0b2f38}
+.col.sel .dh b{background:var(--ink);color:var(--sand)}
+.lane{display:block;position:relative;height:calc(var(--r)*var(--h))}
+.strip{position:absolute;left:0;right:0;bottom:0;top:calc(var(--i)*var(--h));border-radius:8px;background:var(--card) repeating-linear-gradient(to bottom,var(--dune) 0 1px,transparent 1px calc(var(--h)*2))}
+.col:hover .strip,.col.sel .strip{outline:2px solid var(--ink);outline-offset:-2px}
+.col.load .strip{opacity:.45}
+.col.fail .strip{background:none;outline:2px dashed var(--mute);outline-offset:-2px}
+.b{position:absolute;left:2px;right:2px;top:calc(var(--i)*var(--h));height:calc(var(--n)*var(--h));font:600 13px/var(--h) "Barlow Condensed",sans-serif;font-style:normal;white-space:nowrap;overflow:hidden}
+.b.s{border-top-left-radius:6px;border-top-right-radius:6px}.b.e{border-bottom-left-radius:6px;border-bottom-right-radius:6px}
+.l1{background:var(--l1);color:var(--l1t);box-shadow:inset 0 0 0 1.5px var(--l1b)}.l2{background:var(--l2);color:var(--l2t)}.l3{background:var(--l3);color:var(--l3t)}
+
+/* day view */
+#day{background:var(--card);border-radius:20px;padding:0 20px;display:grid;gap:12px;align-content:start}
+.dtop{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;position:sticky;top:0;z-index:4;background:var(--card);padding:18px 0 8px;margin-bottom:-8px}
+.seg.dwhere{justify-self:start}
+.dtop h2{font-size:32px;font-weight:800}
+.dwx{font-size:15px;margin-top:4px!important;min-height:24px;display:flex;align-items:center;gap:7px}
+.dwx .wxi{flex:none;width:24px;height:24px;margin:0}
+#dclose{flex:none;width:40px;height:40px;border-radius:50%;background:var(--dune);font-size:22px;line-height:1}
+#day p{margin:0}
+.hint{font-size:15px;color:var(--mute)}
+.lanes{display:flex;gap:5px}
+.dg{flex:none;width:36px;padding-top:44px}
+.dg i{height:calc(var(--hd)*2)}
+.lc{flex:1}
+.lc.gap{margin-left:10px}
+.lh{height:44px;text-align:center;line-height:1.1;position:sticky;top:var(--dt,66px);z-index:3;background:var(--card)}
+.lh b{display:block;font:700 19px/1.1 "Barlow Condensed",sans-serif}
+.lh small{font-size:13px;color:var(--mute)}
+.ln{position:relative;height:calc(var(--r)*var(--hd));border-radius:10px;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none;
+  background:var(--sand) repeating-linear-gradient(to bottom,var(--dune) 0 1px,transparent 1px calc(var(--hd)*2))}
+.fb,.sb{position:absolute;left:3px;right:3px;top:calc(var(--i)*var(--hd) + 1px);height:calc(var(--n)*var(--hd) - 2px);border-radius:8px;pointer-events:none;font:600 15px/1.1 "Barlow Condensed",sans-serif;font-style:normal;padding:5px 6px;overflow:hidden}
+.fb{background:var(--l1);color:var(--l1t);box-shadow:inset 0 0 0 1.5px var(--l1b)}
+.sb{background:var(--coral);color:#0b2f38;box-shadow:0 0 0 2px var(--ink);z-index:1;font-weight:700}
+.st{position:absolute;left:0;right:0;top:calc(var(--i)*var(--hd));height:var(--hd);z-index:2;border-radius:6px}
+.st:focus-visible{outline-offset:-3px;box-shadow:none}
+.pick{position:sticky;bottom:0;z-index:2;background:var(--card);margin-inline:-20px;padding:12px 20px 14px;border-top:2px solid var(--dune);display:grid;gap:8px}
+.prow{display:flex;gap:8px 12px;align-items:center;justify-content:space-between}
+.pt{flex:1;font:800 clamp(25px,7vw,30px)/1 "Barlow Condensed",sans-serif;white-space:nowrap}
+#durs{flex:none}
+.pinfo{font-size:14px;min-height:1.45em}
+.acts{display:flex;gap:8px}
+.cta,.sh{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:14px;font-weight:600;font-size:17px;text-decoration:none;padding:0 18px}
+.cta{flex:1;background:var(--ink);color:var(--sand)}
+.cta:hover{filter:brightness(1.12)}
+.sh{flex:1;background:var(--sun);color:#0b2f38}
+.sh:hover{filter:brightness(.94)}
+.acts [disabled],.acts [aria-disabled=true]{opacity:.4;pointer-events:none}
+.textbtn{font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:3px;justify-self:start;min-height:36px}
+#veil{display:none}
+@media(min-width:980px){
+  .cols{grid-template-columns:minmax(0,1fr) minmax(0,400px);align-items:start}
+  #day{position:sticky;top:16px;max-height:calc(100dvh - 32px);overflow:auto}
+  #dclose,.seg.dwhere{display:none}
+}
+@media(max-width:979px){
+  #day{position:fixed;inset:auto 0 0 0;z-index:6;border-radius:22px 22px 0 0;max-height:92dvh;overflow:auto;overscroll-behavior:contain;transform:translateY(105%);visibility:hidden;transition:transform .25s,visibility 0s .25s}
+  .open #day{transform:none;visibility:visible;transition:transform .25s}
+  #veil{display:block;position:fixed;inset:0;z-index:5;background:#062a3399;opacity:0;pointer-events:none;transition:opacity .25s}
+  .open #veil{opacity:1;pointer-events:auto}
+  html.open{overflow:hidden}
+}
+
+dialog{border:0;border-radius:20px;background:var(--card);color:var(--ink);padding:20px;width:min(92vw,420px)}
+dialog::backdrop{background:#062a3399}
+.dl{display:grid;gap:12px}
+.dr{display:grid;grid-template-columns:76px 1fr;align-items:center;font-weight:600;font-size:15px}
+.dr .seg button{flex:1;min-height:36px}
+#nm{font:inherit;font-size:16px;font-weight:500;color:inherit;background:var(--sand);border:2px solid var(--dune);border-radius:12px;min-height:42px;padding:0 12px;width:100%}
+#pv{margin:0;font:inherit;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--sand);border-radius:12px;padding:12px 14px}
+#dcancel{flex:1;min-height:48px;border-radius:14px;font-weight:600;font-size:17px;background:var(--dune)}
+#toast{position:fixed;left:50%;bottom:24px;translate:-50% 0;background:var(--ink);color:var(--sand);padding:10px 18px;border-radius:999px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:10;white-space:nowrap}
+#toast.on{opacity:1}
+footer{padding-block:6px 40px;font-size:14px;color:var(--mute)}
+footer p{max-width:70ch;margin:0}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Beachradar</h1>
+    <p class="meta">Zeehaenkade, Utrecht</p>
+  </div>
+  <svg class="scene" viewBox="0 0 230 130" aria-hidden="true">
+    <defs>
+      <clipPath id="bc"><circle cx="100" cy="100" r="96"/></clipPath>
+      <clipPath id="bp"><ellipse cx="66" cy="100" rx="70" ry="118"/></clipPath>
+      <linearGradient id="bo" x1="0" y1="0" x2="0" y2="1"><stop offset=".1" stop-color="#ffb52e"/><stop offset=".5" stop-color="#ff6a34"/><stop offset=".9" stop-color="#e83568"/></linearGradient>
+      <linearGradient id="bf" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient>
+      <mask id="bm"><rect x="134" width="36" height="200" fill="url(#bf)"/></mask>
+      <pattern id="bd" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.7" fill="#ff5f3a"/></pattern>
+      <radialGradient id="bs" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#050b2e" stop-opacity=".42"/></radialGradient>
+    
+      <pattern id="mesh" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M8 0H0V8" fill="none" stroke="#fffaf0" stroke-opacity=".75"/></pattern>
+    </defs>
+    <rect x="18" y="35" width="196" height="38" fill="url(#mesh)"/>
+    <path d="M18 33H214" stroke="#fffaf0" stroke-width="6"/>
+    <path d="M18 74H214" stroke="#fffaf0" stroke-width="3.5"/>
+    <path d="M33 30V75M199 30V75" stroke="#fffaf0" stroke-width="4"/>
+    <path d="M33 30V3M199 30V3" stroke="#fffaf0" stroke-width="3" stroke-linecap="round"/>
+    <path d="M33 29V5M199 29V5" stroke="#e8363a" stroke-width="3" stroke-dasharray="4.5 4.5"/>
+    <g fill="#ffc81e"><rect x="10" y="22" width="9" height="108" rx="3"/><rect x="211" y="22" width="9" height="108" rx="3"/><rect x="6.5" y="70" width="16" height="60" rx="5"/><rect x="207.5" y="70" width="16" height="60" rx="5"/></g>
+    <g fill="#d99f00"><rect x="16" y="24" width="3" height="46"/><rect x="217" y="24" width="3" height="46"/><rect x="18" y="72" width="4.5" height="58" rx="2"/><rect x="219" y="72" width="4.5" height="58" rx="2"/></g>
+    <svg x="112" y="1" width="38" height="38" viewBox="0 0 200 200">
+    <g clip-path="url(#bc)">
+      <g transform="rotate(-20 100 100)">
+        <rect x="-40" y="-40" width="280" height="280" fill="#1c3fae"/>
+        <path d="M162 -40Q196 100 162 240H240V-40Z" fill="url(#bo)"/>
+        <rect x="130" y="-40" width="44" height="280" fill="url(#bd)" mask="url(#bm)"/>
+        <g clip-path="url(#bp)">
+          <rect x="-40" y="-40" width="280" height="280" fill="#fff"/>
+          <path d="M-40 82Q80 58 200 82V122Q80 146 -40 122Z" fill="#ffc81e"/>
+          <path d="M-40 82Q80 58 200 82M-40 122Q80 146 200 122" fill="none" stroke="#0e1a4a" stroke-opacity=".28" stroke-width="1.5"/>
+        </g>
+        <ellipse cx="66" cy="100" rx="70" ry="118" fill="none" stroke="#0e1a4a" stroke-opacity=".3" stroke-width="1.5"/>
+      </g>
+      <circle cx="100" cy="100" r="96" fill="url(#bs)"/>
+    </g>
+    <circle cx="100" cy="100" r="96" fill="none" stroke="#0e1a4a" stroke-width="3"/>
+  </svg>
+  </svg>
+  <svg class="shore" viewBox="0 0 1200 26" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 10C200 2 380 17 620 9S1020 3 1200 10V26H0Z" fill="var(--sand)"/>
+    <path d="M0 18C200 10 380 25 620 17S1020 11 1200 18" fill="none" stroke="#1c4fc4" stroke-width="3" vector-effect="non-scaling-stroke"/>
+  </svg>
+</header>
+
+<main class="wrap">
+  <div class="filters">
+    <div class="seg" id="f-where" role="group" aria-label="Binnen of buiten"><button data-v="in">Binnen</button><button data-v="out">Buiten</button><button data-v="all">Alles</button></div>
+    <div class="seg" id="f-dur" role="group" aria-label="Minimale speelduur"><span aria-hidden="true">min.</span><button data-d="60" aria-label="minstens 1 uur">1u</button><button data-d="90" aria-label="minstens 1,5 uur">1,5u</button><button data-d="120" aria-label="minstens 2 uur">2u</button></div>
+  </div>
+
+  <div class="cols">
+    <section>
+      <div class="chead">
+        <h2>Kies een dag</h2>
+        <div class="nav"><span id="rng"></span><button id="prev" aria-label="Eerdere dagen">‹</button><button id="next" aria-label="Latere dagen">›</button></div>
+        <button id="reload"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 4v7h-7"/></svg>Ververs</button>
+      </div>
+      <p class="key"><span><i class="l1"></i>1 veld vrij</span><span><i class="l2"></i>2 velden</span><span id="k3"><i class="l3"></i><span id="k3t">3+</span></span><span><i class="l0"></i>vol</span><span id="stxt" role="status"></span></p>
+      <p class="err" id="err" role="alert" hidden>De velden konden niet worden opgehaald. <button id="retry">Probeer opnieuw</button></p>
+      <div class="cal" id="cal"></div>
+    </section>
+    <section id="day" tabindex="-1" aria-label="Dag"></section>
+  </div>
+</main>
+
+<footer class="wrap">
+  <p>Onofficieel overzicht, gemaakt door en voor de groep. De gegevens komen live van de boekingssite van Peakz Padel; boeken doe je daar. Weer: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>.</p>
+</footer>
+
+<dialog id="dlg" aria-labelledby="dlgt">
+  <div class="dl">
+    <h2 id="dlgt">Bericht voor de groep</h2>
+    <label class="dr" for="nm">Je naam<input id="nm" autocomplete="given-name" maxlength="30" placeholder="Staat op nummer 1"></label>
+    <div class="dr"><span id="l-np">Spelers</span><div class="seg" id="np" role="group" aria-labelledby="l-np"><button data-n="4">4</button><button data-n="5">5</button><button data-n="6">6</button></div></div>
+    <pre id="pv"></pre>
+    <div class="acts"><button id="dcancel">Annuleer</button><button class="sh" id="dshare">Deel</button></div>
+  </div>
+</dialog>
+<div id="veil"></div>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const API = "https://api.foys.io/court-booking/public/api/v1";
+const ORG = "df82f4dd-fd87-4af5-9c2f-656fe1a44357";
+const LOC = "f37fb2ae-bf24-44f1-9b81-61e6c0784840";
+const TYPES = { 11: "in", 12: "out" };
+const DAYS = 28, H0 = 7, T = 33;        // half-hour cells, 07:00 .. 23:30
+
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2, "0");
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const toDate = k => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d); };
+const tl = i => `${pad(H0 + Math.floor(i / 2))}:${i % 2 ? "30" : "00"}`;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const nl = o => new Intl.DateTimeFormat("nl-NL", o);
+const fWd = nl({ weekday: "short" }), fMon = nl({ month: "short" }), fLong = nl({ weekday: "long", day: "numeric", month: "long" }), fMid = nl({ weekday: "long", day: "numeric", month: "short" });
+const eur = new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR" });
+const durTxt = m => ({ 60: "1 uur", 90: "1,5 uur", 120: "2 uur" }[m]);
+const durs = o => Object.keys(o).map(Number).sort((a, b) => a - b);
+
+let saved = {}; try { saved = JSON.parse(localStorage.getItem("beachradar2") || "{}"); } catch {}
+// min: the shortest booking you want (longer is fine too); dur: the duration a tap picks when it fits
+const F = { where: saved.where || "in", dur: saved.dur || 90, min: [60, 90, 120].includes(saved.min) ? saved.min : 90, durs: [],
+  name: typeof saved.name === "string" ? saved.name.slice(0, 30) : "", n: [4, 5, 6].includes(saved.n) ? saved.n : 4 };
+const setMin = m => { F.min = m; F.durs = [60, 90, 120].filter(x => x >= m); };
+setMin(F.min);
+const minTxt = () => F.min > 60 ? `minstens ${durTxt(F.min)}` : "";
+const save = () => { try { localStorage.setItem("beachradar2", JSON.stringify(F)); } catch {} };
+const data = {}, memo = new Map();
+let loaded = false, everLoaded = false, lastLoad = 0, day = null, picked = false, sel = null, drag = null, skipClick = false, want = null, hashOn = false;
+
+const today0 = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
+const dayList = () => Array.from({ length: DAYS + 1 }, (_, i) => { const d = today0(); d.setDate(d.getDate() + i); return d; });
+const isPast = (k, i) => { const d = toDate(k); d.setHours(H0 + Math.floor(i / 2), i % 2 * 30); return d < new Date(); };
+const link = (k, type, dur) => `https://www.peakzpadel.nl/reserveren/court-booking/reservation?daypart=---&date=${k}&location=Zeehaenkade&courtTypeIds=${type === "out" ? 12 : 11}` + (dur ? `&playingTimes=${dur}` : "");
+
+function rel(k) { const n = Math.round((toDate(k) - today0()) / 864e5); return n === 0 ? "vandaag" : n === 1 ? "morgen" : fMid.format(toDate(k)).replace(".", ""); }
+day = ymd(today0());
+
+// daily forecast for Utrecht from Open-Meteo (free, no key); the page works the same without it
+const WX = "https://api.open-meteo.com/v1/forecast?latitude=52.07&longitude=5.10&daily=weather_code,temperature_2m_max,precipitation_probability_max,wind_speed_10m_max&timezone=Europe%2FAmsterdam&forecast_days=16";
+const wx = {};
+const wxKind = c => c === 0 ? ["sun", "zonnig"] : c <= 2 ? ["part", "half bewolkt"] : c === 3 ? ["cloud", "bewolkt"] : c <= 48 ? ["fog", "mist"] : c <= 57 ? ["drizzle", "motregen"] : c <= 67 ? ["rain", "regen"] : c <= 77 ? ["snow", "sneeuw"] : c <= 82 ? ["rain", "buien"] : c <= 86 ? ["snow", "sneeuwbuien"] : ["storm", "onweer"];
+const CLOUD = `<path d="M6.5 17.5a3.8 3.8 0 0 1-.4-7.6 5.2 5.2 0 0 1 10-1.3 4.5 4.5 0 0 1 .9 8.9Z"/>`, HIGH = `<g fill="var(--cloud)" transform="translate(0 -3.5)">${CLOUD}</g>`;
+const drops = d => `<path d="${d}" stroke="var(--drop)" stroke-width="2.2" stroke-linecap="round"/>`;
+const WXI = {
+  sun: `<circle cx="12" cy="12" r="4.6" fill="#ffc81e"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3 7 7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7" stroke="#ffc81e" stroke-width="2.2" stroke-linecap="round"/>`,
+  part: `<circle cx="16.5" cy="7.5" r="4.4" fill="#ffc81e"/><g fill="var(--cloud)" transform="translate(-1.5 2)">${CLOUD}</g>`,
+  cloud: `<g fill="var(--cloud)">${CLOUD}</g>`,
+  fog: `<path d="M4 8.5h16M4 12.5h16M6.5 16.5h11" fill="none" stroke="var(--cloud)" stroke-width="2.4" stroke-linecap="round"/>`,
+  drizzle: HIGH + drops("M9.8 16.6l-1.1 3.4M14.8 16.6l-1.1 3.4"),
+  rain: HIGH + drops("M7.8 16.6l-1.3 4M12.3 16.6l-1.3 4M16.8 16.6l-1.3 4"),
+  snow: HIGH + `<g fill="var(--drop)"><circle cx="7.5" cy="18" r="1.5"/><circle cx="12" cy="20" r="1.5"/><circle cx="16.5" cy="18" r="1.5"/></g>`,
+  storm: HIGH + `<path d="M12.8 13.2 9 18.6h3l-1 3.9 4.4-5.6h-3l1.6-3.7Z" fill="#ffc81e"/>`,
+};
+const wxIcon = c => `<svg class="wxi" viewBox="0 0 24 24" aria-hidden="true">${WXI[wxKind(c)[0]]}</svg>`;
+const bft = kmh => { const i = [1, 6, 12, 20, 29, 39, 50, 62, 75, 89, 103, 118].findIndex(v => kmh < v); return i < 0 ? 12 : i; };
+const wxLine = w => `${wxKind(w.code)[1]}, ${w.t}°` + (w.rain != null ? `, ${w.rain}% regen` : "") + (w.bft != null ? `, wind ${w.bft} Bft` : "");
+async function loadWx() {
+  try {
+    const d = (await (await fetch(WX, { signal: AbortSignal.timeout(10000) })).json()).daily;
+    d.time.forEach((k, i) => { if (d.weather_code[i] != null && d.temperature_2m_max[i] != null) wx[k] = { code: d.weather_code[i], t: Math.round(d.temperature_2m_max[i]), rain: d.precipitation_probability_max[i], bft: d.wind_speed_10m_max[i] == null ? null : bft(d.wind_speed_10m_max[i]) }; });
+    renderSoon();
+  } catch {}
+}
+
+async function fetchDay(key) {
+  const q = new URLSearchParams({ reservationTypeId: 6, locationId: LOC, date: `${key}T00:00:00.000Z` });
+  [60, 90, 120].forEach(p => q.append("playingTimes[]", p));
+  const r = await fetch(`${API}/locations/search?${q}`, { headers: { "X-FederationID": ORG, "X-OrganisationId": ORG }, signal: AbortSignal.timeout(15000) });
+  if (!r.ok) throw new Error(r.status);
+  const courts = [];
+  for (const c of (await r.json())[0]?.inventoryItemsTimeSlots ?? []) {
+    const type = TYPES[c.inventoryItemType?.id]; if (!type) continue;
+    const court = { name: "Veld " + (String(c.name).match(/\d+/)?.[0] ?? "?"), full: String(c.name), type, s: {} };   // s[startIdx][duration] = price
+    for (const sl of c.timeSlots) {
+      if (!sl.isAvailable) continue;
+      const d = new Date(sl.startTime), i = (d.getHours() - H0) * 2 + (d.getMinutes() >= 30 ? 1 : 0);
+      (court.s[i] ??= {})[sl.duration] = sl.price;
+    }
+    courts.push(court);
+  }
+  return { courts };
+}
+
+// Per day and filter, for the durations you are fine with: per court where you can start (ok) and which half hours
+// such a booking covers (free); lev[j] = most courts you can book together (same start, same duration) covering half hour j.
+function calc(key) {
+  if (memo.has(key)) return memo.get(key);
+  const x = data[key]; if (!x) return null;
+  const lev = Array(T + 1).fill(0), cnt = {};
+  F.durs.forEach(m => { cnt[m] = Array(T + 1).fill(0); });
+  const cs = x.courts.filter(c => F.where === "all" || c.type === F.where).map(c => {
+    const free = Array(T + 1).fill(false), ok = [];
+    for (let i = 0; i < T; i++) {
+      const ds = F.durs.filter(m => c.s[i]?.[m] != null);
+      if (!ds.length || isPast(key, i)) continue;
+      ok.push(i); ds.forEach(m => { cnt[m][i]++; });
+      for (let j = i; j < i + Math.max(...ds) / 30 && j <= T; j++) free[j] = true;
+    }
+    return { c, free, ok };
+  });
+  F.durs.forEach(m => cnt[m].forEach((v, i) => { for (let j = i; v && j < i + m / 30 && j <= T; j++) lev[j] = Math.max(lev[j], v); }));
+  const r = { cs, lev, first: Math.min(...cs.map(o => o.ok[0] ?? Infinity)) };
+  memo.set(key, r); return r;
+}
+
+function renderHead() {
+  document.querySelectorAll("#f-dur button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.d === F.min)));
+  document.querySelectorAll("#f-where button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === F.where)));
+  $("k3").hidden = F.where === "in";
+  $("k3t").textContent = F.where === "out" ? "3 velden" : "3 of meer";
+}
+
+function renderCal() {
+  const cal = $("cal"), x = cal.scrollLeft, A = 0, R = T;
+  let h = `<div class="gut" aria-hidden="true"><b id="mon"></b>${Array.from({ length: Math.ceil(R / 2) }, (_, i) => `<i>${pad(H0 + A / 2 + i)}:00</i>`).join("")}</div>`;
+  dayList().forEach((d, idx) => {
+    const key = ymd(d), r = calc(key), w = wx[key];
+    let cells = "";
+    if (r) for (let i = A; i < T;) {
+      const L = Math.min(r.lev[i], 3); if (!L) { i++; continue; }
+      let j = i + 1; while (j < T && Math.min(r.lev[j], 3) === L) j++;
+      const s = i === A || !r.lev[i - 1], e = j >= T || !r.lev[j];
+      cells += `<i class="b l${L}${s ? " s" : ""}${e ? " e" : ""}" style="--i:${i - A};--n:${j - i}">${s ? tl(i) : ""}</i>`;
+      i = j;
+    }
+    const cls = ["col", idx === 0 && "today", key === day && "sel", d.getDay() === 1 && idx && "mon", d.getDay() % 6 === 0 && "we", data[key] === undefined && "load", data[key] === null && "fail"].filter(Boolean).join(" ");
+    h += `<button class="${cls}" data-k="${key}" aria-label="${esc(fLong.format(d))}${r && r.first < Infinity ? ", vrij vanaf " + tl(r.first) : data[key] ? ", niets vrij" : data[key] === null ? ", niet opgehaald" : ""}${w ? ", " + wxLine(w) : ""}">
+      <span class="dh"><small>${fWd.format(d)}</small><b>${d.getDate()}</b>${w ? `${wxIcon(w.code)}<u aria-hidden="true">${w.t}°</u>` : ""}</span>
+      <span class="lane" style="--r:${R}"><span class="strip" style="--i:0"></span>${cells}</span></button>`;
+  });
+  cal.innerHTML = h; cal.scrollLeft = x; navState();
+}
+
+// label for the visible range of days, and whether you can scroll further
+function navState() {
+  const c = $("cal"), cols = c.querySelectorAll(".col"); if (!cols.length || !cols[0].offsetWidth) return;
+  const w = cols[0].offsetWidth, a = Math.min(Math.round(c.scrollLeft / w), cols.length - 1), b = Math.min(a + Math.round((c.clientWidth - 38) / w) - 1, cols.length - 1);
+  const d1 = toDate(cols[a].dataset.k), d2 = toDate(cols[b].dataset.k), mo = d => fMon.format(d).replace(".", "");
+  $("rng").textContent = d1.getMonth() === d2.getMonth() ? `${d1.getDate()}–${d2.getDate()} ${mo(d2)}` : `${d1.getDate()} ${mo(d1)}–${d2.getDate()} ${mo(d2)}`;
+  $("mon").textContent = mo(d1);
+  $("prev").disabled = c.scrollLeft < 4; $("next").disabled = c.scrollLeft + c.clientWidth > c.scrollWidth - 4;
+}
+function showCol() {
+  const c = $("cal"), col = c.querySelector(".col.sel"); if (!col) return;
+  const l = col.getBoundingClientRect().left - c.getBoundingClientRect().left + c.scrollLeft - 38;
+  if (l < c.scrollLeft || l + col.offsetWidth > c.scrollLeft + c.clientWidth - 38) c.scrollLeft = l;
+}
+
+const selCourt = r => sel && sel.key === day && r ? r.cs.find(o => o.c.name === sel.name && o.ok.includes(sel.i) && o.c.s[sel.i][sel.dur] != null) : null;
+const listNl = a => a.length > 1 ? a.slice(0, -1).join(", ") + " en " + a.at(-1) : a[0] ?? "";
+// other courts you can book for exactly the chosen start and duration
+function also(r, o) {
+  const g = { in: [], out: [] };
+  r.cs.forEach(p => { if (p !== o && p.c.s[sel.i]?.[sel.dur] != null) g[p.c.type].push(p.c.name.replace("Veld ", "")); });
+  const n = g.in.length + g.out.length, mixed = F.where === "all";
+  return n ? listNl(["in", "out"].filter(t => g[t].length).map(t => `Veld ${listNl(g[t])}${mixed ? (t === "in" ? " binnen" : " buiten") : ""}`)) + (n > 1 ? " zijn" : " is") + " dan ook vrij." : "";
+}
+const slotHash = () => day + (sel && sel.key === day ? `_veld${sel.name.replace(/\D/g, "")}_${tl(sel.i).replace(":", "")}_${sel.dur}` : "");
+
+function renderDay() {
+  const el = $("day"), r = calc(day), d = toDate(day), y = el.scrollTop;
+  let h = `<div class="dtop"><div><h2>${esc(fLong.format(d))}</h2><p class="dwx">${wx[day] ? wxIcon(wx[day].code) + wxLine(wx[day]).replace(/^./, c => c.toUpperCase()) : ""}</p></div><button id="dclose" aria-label="Sluiten">×</button></div>
+    <div class="seg dwhere" role="group" aria-label="Binnen of buiten">${[["in", "Binnen"], ["out", "Buiten"], ["all", "Alles"]].map(([v, t]) => `<button data-v="${v}" aria-pressed="${v === F.where}">${t}</button>`).join("")}</div>`;
+  const o = selCourt(r); if (!o && sel?.key === day && data[day] !== undefined) sel = null;
+  const tail = `<div style="height:8px"></div>`;
+  if (data[day] === undefined) h += `<p class="hint">Velden ophalen…</p>` + tail;
+  else if (!r) h += `<p class="hint">Deze dag kon niet worden opgehaald. Kies Ververs boven de kalender.</p>` + tail;
+  else if (r.first === Infinity) h += `<p class="hint">${minTxt() ? `Voor ${minTxt()} is` : "Er is"}${F.where === "in" ? " binnen" : F.where === "out" ? " buiten" : ""} niets meer vrij.</p>` + tail;
+  else {
+    const lo = r.lev.findIndex(v => v), hi = r.lev.findLastIndex(v => v) + 1;
+    const r0 = Math.max(lo - lo % 2 - 2, 0), r1 = Math.min(hi + hi % 2 + 2, T + 1), R = r1 - r0;
+    h += `<div class="lanes" style="--r:${R}"><div class="dg" aria-hidden="true">${Array.from({ length: Math.ceil(R / 2) }, (_, i) => `<i>${pad(H0 + r0 / 2 + i)}:00</i>`).join("")}</div>`;
+    r.cs.forEach((p, ci) => {
+      let bl = "";
+      for (let i = r0; i < r1;) { if (!p.free[i]) { i++; continue; } let j = i; while (j <= T && p.free[j]) j++;
+        bl += `<i class="fb" style="--i:${i - r0};--n:${j - i}">${tl(i)}–<wbr>${tl(j)}</i>`; i = j; }
+      if (p === o) bl += `<i class="sb" style="--i:${sel.i - r0};--n:${sel.dur / 30}">${tl(sel.i)}–<wbr>${tl(sel.i + sel.dur / 30)}</i>`;
+      for (const i of p.ok) if (i >= r0 && i < r1) bl += `<button class="st" data-i="${i}" style="--i:${i - r0}" aria-label="${esc(p.c.name)}, ${tl(i)}" aria-pressed="${p === o && sel.i === i}"></button>`;
+      const gap = ci && r.cs[ci - 1].c.type !== p.c.type ? " gap" : "";
+      h += `<div class="lc${gap}"><div class="lh"><b>${esc(p.c.name)}</b><small>${p.c.type === "in" ? "binnen" : "buiten"}</small></div><div class="ln" data-c="${ci}" data-r0="${r0}" data-r="${R}" role="group" aria-label="${esc(p.c.name)}">${bl}</div></div>`;
+    });
+    h += `</div>`;
+    // the bar keeps the same rows before and after a choice, so nothing jumps when you tap a time
+    const c = o?.c, ds = c?.s[sel.i];
+    const info = !o ? `Tik op een vrij blok in een veld${matchMedia("(pointer:fine)").matches ? ", of sleep voor de duur" : ""}.`
+      : `${esc(c.name)} ${c.type === "in" ? "binnen" : "buiten"}, ${eur.format(ds[sel.dur])}. ` + (sel.why ? esc(sel.why) : also(r, o) || (r.cs.length > 1 ? "Geen ander veld vrij." : ""));
+    h += `<div class="pick"><div class="prow"><b class="pt">${o ? `${tl(sel.i)}–${tl(sel.i + sel.dur / 30)}` : "Kies een tijd"}</b>
+      <div class="seg" id="durs" role="group" aria-label="Speelduur">${[60, 90, 120].map(m => `<button data-d="${m}" aria-pressed="${!!o && m === sel.dur}"${!o || ds[m] == null ? " disabled" : ""}>${durTxt(m)}</button>`).join("")}</div></div>
+      <p class="pinfo">${info}</p>
+      <div class="acts"><button class="sh" id="share"${o ? "" : " disabled"}>Deel in de groep</button>${o ? `<a class="cta" href="${link(day, c.type, sel.dur)}" target="_blank" rel="noopener">Boek bij Peakz</a>` : `<a class="cta" aria-disabled="true">Boek bij Peakz</a>`}</div></div>`;
+  }
+  el.innerHTML = h; el.scrollTop = y;
+  el.style.setProperty("--dt", el.querySelector(".dtop").offsetHeight + "px");
+  if (hashOn && !want) try { history.replaceState(null, "", "#" + slotHash()); } catch {}
+}
+// keep the chosen block visible between the sticky header and the sticky pick bar
+function reveal() {
+  const el = $("day"), sb = el.querySelector(".sb"); if (!sb) return;
+  const b = sb.getBoundingClientRect(), e = el.getBoundingClientRect();
+  const top = e.top + el.querySelector(".dtop").offsetHeight + 50, bot = e.bottom - (el.querySelector(".pick")?.offsetHeight || 0) - 6;
+  const dy = b.bottom > bot ? b.bottom - bot : b.top < top ? b.top - top : 0;
+  if (dy) el.scrollBy({ top: dy, behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" });
+}
+// on wide screens the day panel never grows past the bottom of the window
+function fit() {
+  const el = $("day");
+  el.style.maxHeight = matchMedia("(min-width:980px)").matches ? Math.max(320, innerHeight - Math.max(16, el.getBoundingClientRect().top) - 16) + "px" : "";
+}
+
+function renderAll() { memo.clear(); renderHead(); renderCal(); renderDay(); }
+let queued = false, okAt = "";
+const renderSoon = () => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; const w = applyWant(); autoDay(); renderAll(); if (w) { showCol(); reveal(); } }); };
+// until someone picks a day, show the first day that has something free
+function autoDay() {
+  if (picked) return;
+  memo.clear();
+  for (const d of dayList()) { const k = ymd(d); if (data[k] === undefined) return; const r = calc(k); if (r && r.first < Infinity) { day = k; return; } }
+}
+
+const wide = () => matchMedia("(min-width:980px)").matches;
+// below 980px the day view is a sheet over the page: keep keyboard and screen reader inside it
+function modal() {
+  const on = document.documentElement.classList.contains("open") && !wide(), el = $("day");
+  document.querySelectorAll("header,.filters,.cols>section:first-child,footer").forEach(n => { n.inert = on; });
+  if (on) { el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); } else { el.removeAttribute("role"); el.removeAttribute("aria-modal"); }
+  return on;
+}
+function openDay(key) {
+  if (key !== day) sel = null;
+  day = key; picked = true; renderCal(); renderDay();
+  document.documentElement.classList.add("open"); $("day").scrollTop = 0;
+  if (modal()) $("day").focus({ preventScroll: true });
+  hashOn = true;
+  if (!want) try { history.replaceState(null, "", "#" + slotHash()); } catch {}
+}
+function closeDay() {
+  const was = modal();
+  document.documentElement.classList.remove("open"); hashOn = false; modal();
+  if (was) $("cal").querySelector(".col.sel")?.focus({ preventScroll: true });
+  try { history.replaceState(null, "", location.pathname + location.search); } catch {}
+}
+
+// a shared link can carry a day and a block: #2026-12-22_veld2_1900_90
+const HASH = /^#(\d{4}-\d\d-\d\d)(?:_veld(\d+)_(\d\d)(\d\d)_(60|90|120))?$/;
+function fromHash() {
+  const m = HASH.exec(location.hash); if (!m || !dayList().map(ymd).includes(m[1])) return;
+  want = m[2] ? { key: m[1], name: "Veld " + m[2], i: (m[3] - H0) * 2 + (m[4] >= 30 ? 1 : 0), dur: +m[5], why: "" } : null;
+  openDay(m[1]); showCol();
+  if (applyWant()) { renderAll(); showCol(); reveal(); }
+}
+// once that day is in, show the block from the link, widening the filters if they would hide it
+function applyWant() {
+  if (!want || data[want.key] === undefined) return false;
+  const w = want, c = data[w.key]?.courts.find(c => c.name === w.name); want = null;
+  if (!c) return true;
+  if (F.where !== "all" && F.where !== c.type) F.where = c.type;
+  if (c.s[w.i]?.[w.dur] != null && !isPast(w.key, w.i)) { sel = w; day = w.key; F.dur = w.dur; if (w.dur < F.min) setMin(w.dur); } else toast("Dat blok is niet meer vrij");
+  return true;
+}
+
+// choose a start in a court lane; a tap inside a longer booking snaps back to its start
+function pickAt(ci, idx) {
+  const r = calc(day), o = r?.cs[ci]; if (!o) return null;
+  const fits = i => F.durs.filter(m => o.c.s[i]?.[m] != null).sort((a, b) => a - b);
+  let a = idx;
+  if (!o.ok.includes(a)) { a = -1; for (let k = idx - 1; k >= idx - 3; k--) if (o.ok.includes(k) && fits(k).at(-1) / 30 > idx - k) { a = k; break; } }
+  if (a < 0) return null;
+  const ds = fits(a), need = (idx - a + 1) * 30;
+  const dur = ds.includes(F.dur) && F.dur >= need ? F.dur : ds.find(m => m >= need) ?? ds.at(-1);
+  sel = { key: day, name: o.c.name, i: a, dur, why: a !== idx ? `Starten kan om ${tl(a)}, niet om ${tl(idx)}.` : dur !== F.dur && F.durs.includes(F.dur) ? `${durTxt(F.dur)} past hier niet.` : "" };
+  return { o, a, ds: durs(o.c.s[a]) };
+}
+const idxAt = (ln, y) => { const b = ln.getBoundingClientRect(); return +ln.dataset.r0 + Math.floor((y - b.top) / (b.height / +ln.dataset.r)); };
+
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("on"), 2400); }
+// the message follows how the group posts: a day line, then a numbered list with your own name first
+function msg() {
+  const r = calc(day), o = selCourt(r); if (!o) return "";
+  const c = o.c, n = Math.round((toDate(day) - today0()) / 864e5), dl = fLong.format(toDate(day));
+  const page = location.protocol.startsWith("http") ? location.href.split("#")[0] + "#" + slotHash() : link(day, c.type, sel.dur);
+  return `${n === 0 ? "Vandaag - " : n === 1 ? "Morgen - " : ""}${dl[0].toUpperCase() + dl.slice(1)} ${tl(sel.i)} - ${tl(sel.i + sel.dur / 30)}\n`
+    + Array.from({ length: F.n }, (_, i) => `${i + 1}. ${i === 0 && F.name ? F.name : ".."}`).join("\n") + `\n${page}`;
+}
+function preview() {
+  $("pv").textContent = msg();
+  document.querySelectorAll("#np button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.n === F.n)));
+}
+function openShare() {
+  if (!msg()) return;
+  $("nm").value = F.name; preview(); $("dlg").showModal();
+  (F.name ? $("dshare") : $("nm")).focus();
+}
+async function share() {
+  const text = msg(); if (!text) return;
+  $("dlg").close();
+  if (navigator.share) { try { await navigator.share({ text }); return; } catch (e) { if (e.name === "AbortError") return; } }
+  try { await navigator.clipboard.writeText(text); toast("Bericht gekopieerd, plak het in de groep"); } catch { toast("Kopiëren lukt hier niet"); }
+}
+
+async function load() {
+  lastLoad = Date.now(); loaded = false; loadWx();
+  const queue = dayList().map(ymd), total = queue.length; let left = total, bad = 0;
+  $("stxt").textContent = "Velden ophalen…"; $("reload").disabled = true;
+  await Promise.all(Array.from({ length: 6 }, async () => {
+    while (queue.length) { const k = queue.shift();
+      try { data[k] = await fetchDay(k); } catch { data[k] ??= null; bad++; }
+      if (--left === 0) loaded = everLoaded = true;
+      renderSoon(); }
+  }));
+  const now = `${pad(new Date().getHours())}:${pad(new Date().getMinutes())}`;
+  if (!bad) okAt = now;
+  $("reload").disabled = false;
+  $("err").hidden = bad < total;
+  $("stxt").textContent = !bad ? `Bijgewerkt ${now}` : okAt ? `Verversen lukte niet, dit zijn de gegevens van ${okAt}` : bad < total ? `${bad} dagen niet opgehaald` : "";
+}
+
+$("f-where").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; F.where = b.dataset.v; save(); autoDay(); renderAll(); });
+$("f-dur").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; setMin(+b.dataset.d); save(); autoDay(); renderAll(); });
+$("cal").addEventListener("click", e => { const c = e.target.closest(".col"); if (!c) return; openDay(c.dataset.k); if (!wide()) return; $("cal").querySelector(".col.sel")?.focus({ preventScroll: true }); });
+$("day").addEventListener("pointerdown", e => {
+  const ln = e.target.closest(".ln"); if (!ln || e.pointerType !== "mouse" || e.button) return;
+  const p = pickAt(+ln.dataset.c, idxAt(ln, e.clientY)); skipClick = true;
+  if (p) { const b = ln.getBoundingClientRect(); drag = { ...p, top: b.top, hd: b.height / +ln.dataset.r, r0: +ln.dataset.r0, moved: false }; }
+  renderDay(); reveal();
+});
+document.addEventListener("pointermove", e => {
+  if (!drag || !sel) return;
+  const need = (drag.r0 + Math.floor((e.clientY - drag.top) / drag.hd) - drag.a + 1) * 30;
+  const dur = drag.ds.findLast(m => m <= need) ?? drag.ds[0];
+  if (dur !== sel.dur) { sel.dur = dur; sel.why = ""; drag.moved = true; renderDay(); }
+});
+// only an explicit choice (dragging or a duration button) changes the preferred duration
+document.addEventListener("pointerup", () => { if (drag?.moved && sel) { F.dur = sel.dur; save(); renderAll(); reveal(); } drag = null; setTimeout(() => { skipClick = false; }, 0); });
+$("day").addEventListener("click", e => {
+  if (e.target.closest("#dclose")) return closeDay();
+  if (e.target.closest("#share")) return openShare();
+  const wb = e.target.closest(".dwhere button");
+  if (wb) { F.where = wb.dataset.v; save(); return renderAll(); }
+  const db = e.target.closest("#durs button");
+  if (db && !db.disabled) { sel.dur = F.dur = +db.dataset.d; sel.why = ""; save(); renderAll(); reveal(); return $("day").querySelector(`#durs [data-d="${sel.dur}"]`)?.focus(); }
+  const ln = e.target.closest(".ln");
+  if (ln) {
+    if (skipClick) { skipClick = false; return; }
+    const st = e.target.closest(".st");
+    if (!pickAt(+ln.dataset.c, st ? +st.dataset.i : idxAt(ln, e.clientY))) return toast("Dit veld is dan niet vrij");
+    renderDay(); reveal();
+    if (st && !e.detail && sel) $("day").querySelector(`.ln[data-c="${ln.dataset.c}"] .st[data-i="${sel.i}"]`)?.focus();
+  }
+});
+$("veil").addEventListener("click", closeDay);
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("dlg").open) closeDay(); });
+$("nm").addEventListener("input", e => { F.name = e.target.value.trim(); save(); preview(); });
+$("np").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; F.n = +b.dataset.n; save(); preview(); });
+$("dcancel").addEventListener("click", () => $("dlg").close());
+$("dshare").addEventListener("click", share);
+$("dlg").addEventListener("click", e => { if (e.target === $("dlg")) $("dlg").close(); });
+$("reload").addEventListener("click", load);
+$("retry").addEventListener("click", load);
+const step = dir => { const c = $("cal"), w = c.querySelector(".col")?.offsetWidth || 50; c.scrollBy({ left: dir * w * 7, behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); };
+$("prev").addEventListener("click", () => step(-1));
+$("next").addEventListener("click", () => step(1));
+let ticking = false;
+const soon = fn => () => { if (ticking) return; ticking = true; requestAnimationFrame(() => { ticking = false; fn(); }); };
+$("cal").addEventListener("scroll", soon(navState), { passive: true });
+addEventListener("scroll", soon(fit), { passive: true });
+addEventListener("resize", soon(() => { fit(); navState(); modal(); }));
+addEventListener("hashchange", fromHash);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - lastLoad > 18e4) load(); });
+
+renderAll(); fit();
+fromHash();
+load();
+}
+</script>
+</body>
+</html>
