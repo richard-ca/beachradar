@@ -113,12 +113,14 @@ h2{font:700 26px/1.1 "Barlow Condensed",Barlow,sans-serif;margin:0}
 
 /* day view */
 #day{background:var(--card);border-radius:20px;padding:0 20px;display:grid;gap:12px;align-content:start}
-.dtop{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;position:sticky;top:0;z-index:4;background:var(--card);padding:18px 0 8px;margin-bottom:-8px}
+.dtop{display:flex;flex-wrap:wrap;gap:0 6px;align-items:center;position:sticky;top:0;z-index:4;background:var(--card);padding:18px 0 8px;margin-bottom:-8px}
 .seg.dwhere{justify-self:start}
-.dtop h2{font-size:32px;font-weight:800}
-.dwx{font-size:15px;margin-top:4px!important;min-height:24px;display:flex;align-items:center;gap:7px}
+.dtop h2{font-size:clamp(25px,7.6vw,30px);font-weight:800;flex:1;white-space:nowrap}
+.dstep{flex:none;width:40px;height:40px;border-radius:50%;background:var(--dune);font:700 24px/1 "Barlow Condensed",sans-serif}
+.dstep:disabled{opacity:.35;cursor:default}
+.dwx{flex:0 0 100%;font-size:15px;margin-top:4px!important;min-height:24px;display:flex;align-items:center;gap:7px}
 .dwx .wxi{flex:none;width:24px;height:24px;margin:0}
-#dclose{flex:none;width:40px;height:40px;border-radius:50%;background:var(--dune);font-size:22px;line-height:1}
+#dclose{margin-left:8px;flex:none;width:40px;height:40px;border-radius:50%;background:var(--dune);font-size:22px;line-height:1}
 #day p{margin:0}
 .hint{font-size:15px;color:var(--mute)}
 .lanes{display:flex;gap:5px}
@@ -252,6 +254,7 @@ const tl = i => `${pad(H0 + Math.floor(i / 2))}:${i % 2 ? "30" : "00"}`;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const nl = o => new Intl.DateTimeFormat("nl-NL", o);
 const fWd = nl({ weekday: "short" }), fMon = nl({ month: "short" }), fLong = nl({ weekday: "long", day: "numeric", month: "long" }), fMid = nl({ weekday: "long", day: "numeric", month: "short" });
+const fDay = nl({ weekday: "long", day: "numeric", month: "short" });
 const eur = new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR" });
 const durTxt = m => ({ 60: "1 uur", 90: "1,5 uur", 120: "2 uur" }[m]);
 const durs = o => Object.keys(o).map(Number).sort((a, b) => a - b);
@@ -435,7 +438,8 @@ const slotHash = () => day + (sel && sel.key === day ? `_veld${sel.name.replace(
 function renderDay() {
   const el = $("day"), r = calc(day), d = toDate(day), y = el.scrollTop;
   const o = selCourt(r); if (!o && sel?.key === day && data[day] !== undefined) sel = null;
-  let h = `<div class="dtop"><div><h2>${esc(fLong.format(d))}</h2><p class="dwx">${o && wxBlock(day, sel.i, sel.dur) || (wx[day] ? wxIcon(wx[day].code) + wxLine(wx[day]).replace(/^./, c => c.toUpperCase()) : "")}</p></div><button id="dclose" aria-label="Sluiten">×</button></div>
+  const days = dayList().map(ymd), at = days.indexOf(day);
+  let h = `<div class="dtop"><h2 aria-label="${esc(fLong.format(d))}">${esc(fDay.format(d).replace(".", ""))}</h2><button class="dstep" data-s="-1" aria-label="Vorige dag"${at > 0 ? "" : " disabled"}>‹</button><button class="dstep" data-s="1" aria-label="Volgende dag"${at < days.length - 1 ? "" : " disabled"}>›</button><button id="dclose" aria-label="Sluiten">×</button><p class="dwx">${o && wxBlock(day, sel.i, sel.dur) || (wx[day] ? wxIcon(wx[day].code) + wxLine(wx[day]).replace(/^./, c => c.toUpperCase()) : "")}</p></div>
     <div class="seg dwhere" role="group" aria-label="Binnen of buiten">${[["in", "Binnen"], ["out", "Buiten"], ["all", "Alles"]].map(([v, t]) => `<button data-v="${v}" aria-pressed="${v === F.where}">${t}</button>`).join("")}</div>`;
   const tail = `<div style="height:8px"></div>`;
   if (data[day] === undefined) h += `<p class="hint">Velden ophalen…</p>` + tail;
@@ -507,6 +511,15 @@ function openDay(key) {
   if (modal()) $("day").focus({ preventScroll: true });
   hashOn = true;
   if (!want) try { history.replaceState(null, "", "#" + slotHash()); } catch {}
+}
+// previous or next day, keeping the same time of day in view
+function stepDay(dir) {
+  const days = dayList().map(ymd), k = days[days.indexOf(day) + dir], el = $("day"); if (!k) return;
+  const r0 = () => +(el.querySelector(".ln")?.dataset.r0 ?? NaN), y = el.scrollTop, a = r0();
+  openDay(k); showCol();
+  const b = r0(), ln = el.querySelector(".ln");
+  if (y && ln && !isNaN(a)) el.scrollTop = y + (a - b) * ln.offsetHeight / +ln.dataset.r;
+  (el.querySelector(`.dstep[data-s="${dir}"]:not(:disabled)`) ?? el).focus({ preventScroll: true });
 }
 function closeDay() {
   const was = modal();
@@ -616,6 +629,7 @@ document.addEventListener("pointermove", e => {
 document.addEventListener("pointerup", () => { if (drag?.moved && sel) { F.dur = sel.dur; save(); renderAll(); reveal(); } drag = null; setTimeout(() => { skipClick = false; }, 0); });
 $("day").addEventListener("click", e => {
   if (e.target.closest("#dclose")) return closeDay();
+  const ds = e.target.closest(".dstep"); if (ds) return stepDay(+ds.dataset.s);
   if (e.target.closest("#share")) return openShare();
   const wb = e.target.closest(".dwhere button");
   if (wb) { F.where = wb.dataset.v; save(); return renderAll(); }
