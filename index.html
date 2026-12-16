@@ -24,6 +24,7 @@
   --l1:light-dark(#86d9ce,#2a8a92);--l1t:light-dark(#0b2f38,#f3fbfa);--l1b:light-dark(#008996,transparent);
   --cloud:light-dark(#6f8d94,#e3ecee);--drop:light-dark(#1c6fd6,#62b6ff);
   --l2:light-dark(#008996,#6fd9cd);--l2t:light-dark(#fff,#062a33);
+  --night:light-dark(rgb(16 82 112/.27),rgb(0 0 0/.46));--dusk:light-dark(rgb(16 82 112/.12),rgb(0 0 0/.22));--grid:light-dark(rgb(11 47 56/.11),rgb(243 234 214/.1));
   --l3:light-dark(#0b2f38,#f3ead6);--l3t:light-dark(#ffc81e,#062a33);
 }
 :root[data-theme=dark]{color-scheme:dark}
@@ -86,16 +87,17 @@ h2{font:700 26px/1.1 "Barlow Condensed",Barlow,sans-serif;margin:0}
 #rng{font:600 16px/1 "Barlow Condensed",sans-serif;color:var(--mute);white-space:nowrap;margin-right:4px}
 .nav button{width:36px;height:36px;border-radius:50%;background:var(--dune);font:700 22px/1 "Barlow Condensed",sans-serif}
 .nav button:disabled{opacity:.35;cursor:default}
-.cal{display:flex;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:10px;--c:7;--dhh:92px}
+.cal{display:flex;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:10px;margin-left:-8px;--c:7;--dhh:99px}
 @media(min-width:620px){.cal{--c:10}}
 @media(min-width:1100px){.cal{--c:14}}
-.gut{flex:none;width:38px;position:sticky;left:0;z-index:2;background:var(--sand);padding-top:var(--dhh)}
-#mon{position:absolute;top:0;left:0;font:700 15px/13px "Barlow Condensed",sans-serif}
+.gut{flex:none;width:46px;padding-left:8px;position:sticky;left:0;z-index:2;background:var(--sand);padding-top:var(--dhh)}
+#mon{position:absolute;top:0;left:8px;font:700 15px/13px "Barlow Condensed",sans-serif}
 .gut i,.dg i{display:block;font:600 13px/1 "Barlow Condensed",sans-serif;color:var(--mute);font-style:normal;transform:translateY(-6px)}
-.gut i{height:calc(var(--h)*2)}
-.col{flex:0 0 calc((100% - 38px)/var(--c));scroll-snap-align:start;scroll-margin-left:38px;display:block;text-align:center;padding:0 1px}
+.gut i,.dg i{color:color-mix(in srgb,var(--ink) 75%,var(--mute))}
+.gut i{height:calc(var(--h)*2)}.gut i:last-of-type{height:var(--h)}
+.col{flex:0 0 calc((100% - 46px)/var(--c));scroll-snap-align:start;scroll-margin-left:46px;display:block;text-align:center;padding:0 1px}
 .col.mon{border-left:2px solid var(--dune)}
-.dh{display:block;height:var(--dhh);line-height:1}
+.dh{display:block;position:relative;z-index:1;height:var(--dhh);line-height:1}
 .dh small{display:block;font-size:13px;color:var(--mute);font-weight:500}
 .col.we .dh small{color:var(--ink);font-weight:700}
 .dh b{display:inline-block;font:800 22px/26px "Barlow Condensed",sans-serif;min-width:26px;border-radius:13px;padding:0 4px;margin-top:2px}
@@ -104,41 +106,52 @@ h2{font:700 26px/1.1 "Barlow Condensed",Barlow,sans-serif;margin:0}
 .col.today .dh b{background:var(--sun);color:#0b2f38}
 .col.sel .dh b{background:var(--ink);color:var(--sand)}
 .lane{display:block;position:relative;height:calc(var(--r)*var(--h))}
-.strip{position:absolute;left:0;right:0;bottom:0;top:calc(var(--i)*var(--h));border-radius:8px;background:var(--card) repeating-linear-gradient(to bottom,var(--dune) 0 1px,transparent 1px calc(var(--h)*2))}
+.strip{position:absolute;left:-1px;right:-1px;bottom:0;top:-8px;box-shadow:inset 1px 0 var(--grid);background:repeating-linear-gradient(to bottom,var(--grid) 0 1px,transparent 1px calc(var(--h)*2)) 0 8px,var(--sky) var(--card)}
+/* daylight: one shade behind everything, the same in every view; twilight is half of it */
+.sky{position:absolute;z-index:-1}
+.gut .sky{left:0;right:0;top:calc(var(--dhh) - 8px);bottom:0}
+.lanes .sky{inset:44px -20px 0}
+.sun{position:absolute;left:0;font:700 13px/13px "Barlow Condensed",sans-serif;color:var(--ink);white-space:nowrap;letter-spacing:-.01em}
+.sun svg{width:11px;height:11px;margin-right:1px;vertical-align:-1px}
+.gut .sun{left:7px;top:calc(var(--dhh) + var(--at)*var(--h) - 6px)}
+.dg i{position:relative}.dg .sun{top:37px}.dg .sun.hr{position:static}
+.lh small{white-space:nowrap}.lh svg{width:12px;height:12px;vertical-align:-1.5px;margin-right:2px}
 .col:hover .strip,.col.sel .strip{outline:2px solid var(--ink);outline-offset:-2px}
 .col.load .strip{opacity:.45}
 .col.fail .strip{background:none;outline:2px dashed var(--mute);outline-offset:-2px}
-.b{position:absolute;left:2px;right:2px;top:calc(var(--i)*var(--h));height:calc(var(--n)*var(--h));font:600 13px/var(--h) "Barlow Condensed",sans-serif;font-style:normal;white-space:nowrap;overflow:hidden}
+.b{position:absolute;left:4px;right:4px;top:calc(var(--i)*var(--h));height:calc(var(--n)*var(--h));font:600 13px/var(--h) "Barlow Condensed",sans-serif;font-style:normal;white-space:nowrap;overflow:hidden}
 .b.s{border-top-left-radius:6px;border-top-right-radius:6px}.b.e{border-bottom-left-radius:6px;border-bottom-right-radius:6px}
 .l1{background:var(--l1);color:var(--l1t);box-shadow:inset 0 0 0 1.5px var(--l1b)}.l2{background:var(--l2);color:var(--l2t)}.l3{background:var(--l3);color:var(--l3t)}
 
 /* day view */
 #day{background:var(--card);border-radius:20px;padding:0 20px;display:grid;gap:12px;align-content:start}
-.dtop{display:flex;flex-wrap:wrap;gap:0 6px;align-items:center;position:sticky;top:0;z-index:4;background:var(--card);padding:18px 0 8px;margin-bottom:-8px}
+.dtop{display:flex;flex-wrap:wrap;gap:0 6px;align-items:center;position:sticky;top:0;z-index:4;background:var(--card);padding:18px 20px 8px;margin:0 -20px -8px}
 .seg.dwhere{justify-self:start}
 .dtop h2{font-size:clamp(25px,7.6vw,30px);font-weight:800;flex:1;white-space:nowrap}
 .dstep{flex:none;width:40px;height:40px;border-radius:50%;background:var(--dune);font:700 24px/1 "Barlow Condensed",sans-serif}
 .dstep:disabled{opacity:.35;cursor:default}
 .dwx{flex:0 0 100%;font-size:15px;margin-top:4px!important;min-height:24px;display:flex;align-items:center;gap:7px}
+.dwx>svg{flex:none;width:20px;height:20px}
 .dwx .wxi{flex:none;width:24px;height:24px;margin:0}
 #dclose{margin-left:8px;flex:none;width:40px;height:40px;border-radius:50%;background:var(--dune);font-size:22px;line-height:1}
 #day p{margin:0}
 .hint{font-size:15px;color:var(--mute)}
-.lanes{display:flex;gap:5px}
+.lanes{display:flex;gap:5px;position:relative;z-index:0}
 .dg{flex:none;width:38px}
-.dg span{display:block;height:44px;position:sticky;top:var(--dt,66px);z-index:3;background:var(--card)}
+.dg>span{display:block;width:42px;height:44px;position:sticky;top:var(--dt,66px);z-index:3;background:var(--card)}
 .dg .wxi{display:inline-block;width:19px;height:19px;margin:3px 1px 0 -2px;vertical-align:-5px}
 .dg i{white-space:nowrap}
 .dg b{color:var(--ink);font-weight:700}
 .dg i{height:calc(var(--hd)*2)}
 .lc{flex:1}
 .lc.gap{margin-left:10px}
+.lh,.dg>span{box-shadow:var(--x,-5px) 0 var(--card)}.lc.gap .lh{--x:-15px}.dg>span{--x:-20px}.lc:last-child .lh{box-shadow:var(--x,-5px) 0 var(--card),20px 0 var(--card)}
 .lh{height:44px;text-align:center;line-height:1.1;position:sticky;top:var(--dt,66px);z-index:3;background:var(--card)}
 .lh b{display:block;font:700 19px/1.1 "Barlow Condensed",sans-serif}
 .lh small{font-size:13px;color:var(--mute)}
 .ln{position:relative;height:calc(var(--r)*var(--hd));border-radius:10px;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none;
-  background:var(--sand) repeating-linear-gradient(to bottom,var(--dune) 0 1px,transparent 1px calc(var(--hd)*2))}
-.fb,.sb{position:absolute;left:3px;right:3px;top:calc(var(--i)*var(--hd) + 1px);height:calc(var(--n)*var(--hd) - 2px);border-radius:8px;pointer-events:none;font:600 15px/1.1 "Barlow Condensed",sans-serif;font-style:normal;padding:5px 6px;overflow:hidden}
+  background:repeating-linear-gradient(to bottom,var(--grid) 0 1px,transparent 1px calc(var(--hd)*2))}
+.fb,.sb{position:absolute;left:4px;right:4px;top:calc(var(--i)*var(--hd) + 1px);height:calc(var(--n)*var(--hd) - 2px);border-radius:8px;pointer-events:none;font:600 15px/1.1 "Barlow Condensed",sans-serif;font-style:normal;padding:5px 6px;overflow:hidden}
 .fb{background:var(--l1);color:var(--l1t);box-shadow:inset 0 0 0 1.5px var(--l1b)}
 .sb{background:var(--coral);color:#0b2f38;box-shadow:0 0 0 2px var(--ink);z-index:1;font-weight:700}
 .st{position:absolute;left:0;right:0;top:calc(var(--i)*var(--hd));height:var(--hd);z-index:2;border-radius:6px}
@@ -328,13 +341,41 @@ function wxDay(hours, sun) {
     : sun == null ? 3 : sun > .6 && n(c => c <= 1) >= codes.length / 2 ? 0 : sun > .2 ? 1 : 3;
   return { code, t: Math.round(max("temperature_2m")), rain: max("precipitation_probability"), bft: max("wind_speed_10m") == null ? null : bft(max("wind_speed_10m")) };
 }
+// Sunrise, sunset and civil twilight at the venue in local clock hours (NOAA's approximation, good to about a minute)
+const suns = new Map();
+function sunOf(key) {
+  if (suns.has(key)) return suns.get(key);
+  const d = toDate(key); d.setHours(12);
+  const rad = Math.PI / 180, lat = 52.065 * rad, lon = 5.11, n = Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(d.getFullYear(), 0, 1)) / 864e5), g = 2 * Math.PI / 365 * n;
+  const eq = 229.18 * (.000075 + .001868 * Math.cos(g) - .032077 * Math.sin(g) - .014615 * Math.cos(2 * g) - .040849 * Math.sin(2 * g));
+  const de = .006918 - .399912 * Math.cos(g) + .070257 * Math.sin(g) - .006758 * Math.cos(2 * g) + .000907 * Math.sin(2 * g) - .002697 * Math.cos(3 * g) + .00148 * Math.sin(3 * g);
+  const noon = 12 - lon / 15 - eq / 60 - d.getTimezoneOffset() / 60;
+  const half = z => Math.acos(Math.cos(z * rad) / (Math.cos(lat) * Math.cos(de)) - Math.tan(lat) * Math.tan(de)) / rad / 15;
+  const s = { dawn: noon - half(96), up: noon - half(90.833), down: noon + half(90.833), dusk: noon + half(96) };
+  suns.set(key, s); return s;
+}
+const clock = h => { const m = Math.round(h * 60); return `${pad(Math.floor(m / 60))}:${pad(m % 60)}`; };
+// hard-edged background that starts at half-hour row r0 (px: extra offset), in rows of height u
+function sky(key, u, r0 = 0, px = 0) {
+  const s = sunOf(key), at = h => `calc(${((h - H0) * 2 - r0).toFixed(2)}*var(${u}) + ${px}px)`;
+  return `linear-gradient(to bottom,var(--night) ${at(s.dawn)},var(--dusk) 0 ${at(s.up)},transparent 0 ${at(s.down)},var(--dusk) 0 ${at(s.dusk)},var(--night) 0)`;
+}
+const line = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const sunTag = (h, up, cls = "", at = 0) => `<span class="sun ${cls}" style="--at:${at.toFixed(2)}">${line(`<path d="M12 ${up ? "3v9M8 7l4-4 4 4" : "12V3M8 8l4 4 4-4"}M3 21h18M6 17a6 6 0 0 1 12 0"/>`)}${clock(h)}</span>`;
+const LAMP = line(`<path d="M9 18h6M10 21.5h4M8.5 14.5a6 6 0 1 1 7 0c-.6.5-.8 1-.8 1.800h-5.400c0-.8-.2-1.300-.8-1.800z"/>`), SUN = line(`<circle cx="12" cy="12" r="4.200"/><path d="M12 2v2.500M12 19.500V22M2 12h2.500M19.500 12H22M5 5l1.700 1.700M17.300 17.300 19 19M19 5l-1.700 1.700M6.700 17.300 5 19"/>`);
+// what the sun does during a chosen outdoor block
+function sunLine(key, i, dur) {
+  const s = sunOf(key), a = H0 + i / 2, b = a + dur / 60;
+  return b > s.down ? `zon onder ${clock(s.down)}` : a < s.up ? `zon op ${clock(s.up)}` : "";
+}
 // weather during a chosen block: the wettest hour decides the icon, otherwise the first hour
-function wxBlock(key, i, dur) {
-  const h = wx[key]?.h; if (!h) return "";
+function wxBlock(key, i, dur, out) {
+  const h = wx[key]?.h, sun = out ? sunLine(key, i, dur) : "", bare = sun && SUN + `<span>${sun[0].toUpperCase() + sun.slice(1)}</span>`;
+  if (!h) return bare;
   const a = H0 + i / 2, hs = []; for (let k = Math.floor(a); k < a + dur / 60; k++) if (h[k]) hs.push(h[k]);
-  if (!hs.length) return "";
+  if (!hs.length) return bare;
   const top = hs.reduce((x, y) => y.code > 48 && y.code > x.code ? y : x), mx = k => { const v = hs.map(o => o[k]).filter(q => q != null); return v.length ? Math.max(...v) : null; };
-  return wxIcon(top.code, top.night) + `<span>${tl(i)}–${tl(i + dur / 30)}: ${Math.round(hs.reduce((q, o) => q + o.t, 0) / hs.length)}°` + (mx("rain") != null ? `, ${mx("rain")}% regen` : "") + (mx("wind") != null ? `, ${bft(mx("wind"))} Bft` : "") + "</span>";
+  return wxIcon(top.code, top.night) + `<span>${sun ? "" : `${tl(i)}–${tl(i + dur / 30)}: `}${Math.round(hs.reduce((q, o) => q + o.t, 0) / hs.length)}°` + (mx("rain") != null ? `, ${mx("rain")}% regen` : "") + (mx("wind") != null ? `, ${bft(mx("wind"))} Bft` : "") + (sun && `, ${sun}`) + "</span>";
 }
 async function loadWx() {
   try {
@@ -403,7 +444,7 @@ function renderHead() {
 
 function renderCal() {
   const cal = $("cal"), x = cal.scrollLeft, A = 0, R = T;
-  let h = `<div class="gut" aria-hidden="true"><b id="mon"></b>${Array.from({ length: Math.ceil(R / 2) }, (_, i) => `<i>${pad(H0 + A / 2 + i)}:00</i>`).join("")}</div>`;
+  let h = `<div class="gut" aria-hidden="true"><span class="sky" id="gsky"></span><b id="mon"></b><span id="gsun"></span>${Array.from({ length: Math.ceil(R / 2) }, (_, i) => `<i>${pad(H0 + A / 2 + i)}:00</i>`).join("")}</div>`;
   dayList().forEach((d, idx) => {
     const key = ymd(d), r = calc(key), w = wx[key];
     let cells = "";
@@ -417,7 +458,7 @@ function renderCal() {
     const cls = ["col", idx === 0 && "today", key === day && "sel", d.getDay() === 1 && idx && "mon", d.getDay() % 6 === 0 && "we", data[key] === undefined && "load", data[key] === null && "fail"].filter(Boolean).join(" ");
     h += `<button class="${cls}" data-k="${key}" aria-label="${esc(fLong.format(d))}${r && r.first < Infinity ? ", vrij vanaf " + tl(r.first) : data[key] ? ", niets vrij" : data[key] === null ? ", niet opgehaald" : ""}${w ? ", " + wxLine(w) : ""}">
       <span class="dh"><small>${fWd.format(d)}</small><b>${d.getDate()}</b>${w ? `${wxIcon(w.code)}<u aria-hidden="true">${w.t}°</u>` : ""}</span>
-      <span class="lane" style="--r:${R}"><span class="strip" style="--i:0"></span>${cells}</span></button>`;
+      <span class="lane" style="--r:${R}"><span class="strip" style="--sky:${sky(key, "--h", 0, 8)}"></span>${cells}</span></button>`;
   });
   cal.innerHTML = h; cal.scrollLeft = x; navState();
 }
@@ -425,16 +466,26 @@ function renderCal() {
 // label for the visible range of days, and whether you can scroll further
 function navState() {
   const c = $("cal"), cols = c.querySelectorAll(".col"); if (!cols.length || !cols[0].offsetWidth) return;
-  const w = cols[0].offsetWidth, a = Math.min(Math.round(c.scrollLeft / w), cols.length - 1), b = Math.min(a + Math.round((c.clientWidth - 38) / w) - 1, cols.length - 1);
+  const w = cols[0].offsetWidth, a = Math.min(Math.round(c.scrollLeft / w), cols.length - 1), b = Math.min(a + Math.round((c.clientWidth - 46) / w) - 1, cols.length - 1);
   const d1 = toDate(cols[a].dataset.k), d2 = toDate(cols[b].dataset.k), mo = d => fMon.format(d).replace(".", "");
   $("rng").textContent = d1.getMonth() === d2.getMonth() ? `${d1.getDate()}–${d2.getDate()} ${mo(d2)}` : `${d1.getDate()} ${mo(d1)}–${d2.getDate()} ${mo(d2)}`;
   $("mon").textContent = mo(d1);
+  gutSun(cols[a].dataset.k);
   $("prev").disabled = c.scrollLeft < 4; $("next").disabled = c.scrollLeft + c.clientWidth > c.scrollWidth - 4;
+}
+// the hour column follows the sun of the first day in view; an hour makes way for a sun time that lands on it
+function gutSun(key) {
+  const el = $("gsun"); if (el.dataset.k === key) return;
+  el.dataset.k = key;
+  $("gsky").style.background = sky(key, "--h", 0, 8) + " var(--card)";
+  const s = sunOf(key), row = h => (h - H0) * 2, on = [[s.up, true, row(s.up) + .6], [s.down, false, row(s.down) - .6]].filter(t => t[2] > 0 && t[2] < T);
+  el.innerHTML = on.map(([h, up, at]) => sunTag(h, up, "", at)).join("");
+  $("cal").querySelectorAll(".gut i").forEach((n, k) => { n.style.visibility = on.some(t => Math.abs(t[2] - k * 2) < .95) ? "hidden" : ""; });
 }
 function showCol() {
   const c = $("cal"), col = c.querySelector(".col.sel"); if (!col) return;
-  const l = col.getBoundingClientRect().left - c.getBoundingClientRect().left + c.scrollLeft - 38;
-  if (l < c.scrollLeft || l + col.offsetWidth > c.scrollLeft + c.clientWidth - 38) c.scrollLeft = l;
+  const l = col.getBoundingClientRect().left - c.getBoundingClientRect().left + c.scrollLeft - 46;
+  if (l < c.scrollLeft || l + col.offsetWidth > c.scrollLeft + c.clientWidth - 46) c.scrollLeft = l;
 }
 
 const selCourt = r => sel && sel.key === day && r ? r.cs.find(o => o.c.name === sel.name && o.ok.includes(sel.i) && o.c.s[sel.i][sel.dur] != null) : null;
@@ -467,7 +518,7 @@ function renderDay() {
   const el = $("day"), r = calc(day), d = toDate(day), y = el.scrollTop;
   const o = selCourt(r); if (!o && sel?.key === day && data[day] !== undefined) sel = null;
   const days = dayList().map(ymd), at = days.indexOf(day);
-  let h = `<div class="dtop"><h2 aria-label="${esc(fLong.format(d))}">${esc(fDay.format(d).replace(".", ""))}</h2><button class="dstep" data-s="-1" aria-label="Vorige dag"${at > 0 ? "" : " disabled"}>‹</button><button class="dstep" data-s="1" aria-label="Volgende dag"${at < days.length - 1 ? "" : " disabled"}>›</button><button id="dclose" aria-label="Sluiten">×</button><p class="dwx">${o && wxBlock(day, sel.i, sel.dur) || (wx[day] ? wxIcon(wx[day].code) + wxLine(wx[day]).replace(/^./, c => c.toUpperCase()) : "")}</p></div>
+  let h = `<div class="dtop"><h2 aria-label="${esc(fLong.format(d))}">${esc(fDay.format(d).replace(".", ""))}</h2><button class="dstep" data-s="-1" aria-label="Vorige dag"${at > 0 ? "" : " disabled"}>‹</button><button class="dstep" data-s="1" aria-label="Volgende dag"${at < days.length - 1 ? "" : " disabled"}>›</button><button id="dclose" aria-label="Sluiten">×</button><p class="dwx">${o && wxBlock(day, sel.i, sel.dur, o.c.type === "out") || (wx[day] ? wxIcon(wx[day].code) + wxLine(wx[day]).replace(/^./, c => c.toUpperCase()) : "")}</p></div>
     <div class="seg dwhere" role="group" aria-label="Binnen of buiten">${[["in", "Binnen"], ["out", "Buiten"], ["all", "Alles"]].map(([v, t]) => `<button data-v="${v}" aria-pressed="${v === F.where}">${t}</button>`).join("")}</div>`;
   const tail = `<div style="height:8px"></div>`;
   if (data[day] === undefined) h += `<p class="hint">Velden ophalen…</p>` + tail;
@@ -476,8 +527,11 @@ function renderDay() {
   else {
     const lo = r.lev.findIndex(v => v), hi = r.lev.findLastIndex(v => v) + 1;
     const r0 = Math.max(lo - lo % 2 - 2, 0), r1 = Math.min(hi + hi % 2 + 2, T + 1), R = r1 - r0;
-    h += `<div class="lanes" style="--r:${R}"><div class="dg" aria-hidden="true"><span></span>${Array.from({ length: Math.ceil(R / 2) }, (_, i) => { const hr = H0 + r0 / 2 + i, w = wx[day]?.h?.[hr]; return `<i>${pad(hr)}:00${w ? `<br>${wxIcon(w.code, w.night)}<b>${Math.round(w.t)}°</b>` : ""}</i>`; }).join("")}</div>`;
+    const sun = sunOf(day), suns = [[sun.up, true], [sun.down, false]];
+    h += `<div class="lanes" style="--r:${R}"><span class="sky" style="background:${sky(day, "--hd", r0)}"></span><div class="dg" aria-hidden="true"><span></span>${Array.from({ length: Math.ceil(R / 2) }, (_, i) => { const hr = H0 + r0 / 2 + i, w = wx[day]?.h?.[hr], on = suns.find(t => Math.abs(t[0] - hr) <= .16), under = suns.find(t => t[0] - hr > .16 && t[0] - hr < .84);
+      return `<i>${on ? sunTag(...on, "hr") : pad(hr) + ":00"}${w ? `<br>${wxIcon(w.code, w.night)}<b>${Math.round(w.t)}°</b>` : ""}${under ? sunTag(...under) : ""}</i>`; }).join("")}</div>`;
     r.cs.forEach((p, ci) => {
+      const out = p.c.type === "out";
       let bl = "";
       for (let i = r0; i < r1;) { if (!p.free[i]) { i++; continue; } let j = i; while (j <= T && p.free[j]) j++;
         bl += `<i class="fb" style="--i:${i - r0};--n:${j - i}">${tl(i)}–<wbr>${tl(j)}</i>`; i = j; }
@@ -485,7 +539,7 @@ function renderDay() {
       for (const i of p.ok) if (i >= r0 && i < r1) bl += `<button class="st" data-i="${i}" style="--i:${i - r0}" aria-label="${esc(p.c.name)}, ${tl(i)}" aria-pressed="${p === o && sel.i === i}"></button>`;
       if (p === o) { const at = `style="--i:${sel.i - r0};--n:${sel.dur / 30}" aria-hidden="true"`; bl += `<span class="mv" ${at}></span>${durs(o.c.s[sel.i]).length > 1 ? `<span class="rz" ${at}></span>` : ""}`; }
       const gap = ci && r.cs[ci - 1].c.type !== p.c.type ? " gap" : "";
-      h += `<div class="lc${gap}"><div class="lh"><b>${esc(p.c.name)}</b><small>${p.c.type === "in" ? "binnen" : "buiten"}</small></div><div class="ln" data-c="${ci}" data-r0="${r0}" data-r="${R}" role="group" aria-label="${esc(p.c.name)}">${bl}</div></div>`;
+      h += `<div class="lc${gap}"><div class="lh"><b>${esc(p.c.name)}</b><small>${out ? SUN + "buiten" : LAMP + "binnen"}</small></div><div class="ln" data-c="${ci}" data-r0="${r0}" data-r="${R}" role="group" aria-label="${esc(p.c.name)}">${bl}</div></div>`;
     });
     h += `</div>`;
     h += pickBar(r, o);
