@@ -10,8 +10,9 @@
 <meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<script>try{if(localStorage.getItem("beachradar-theme")==="dark")document.documentElement.dataset.theme="dark"}catch{}</script>
 <style>
-:root{color-scheme:light dark;--h:18px;--hd:26px;
+:root{color-scheme:light;--h:18px;--hd:26px;
   --sand:light-dark(#f6ead0,#062a33);
   --card:light-dark(#fffaf0,#0b3945);
   --dune:light-dark(#e9d8b4,#124a56);
@@ -25,7 +26,7 @@
   --l2:light-dark(#008996,#6fd9cd);--l2t:light-dark(#fff,#062a33);
   --l3:light-dark(#0b2f38,#f3ead6);--l3t:light-dark(#ffc81e,#062a33);
 }
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--sand);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
@@ -184,6 +185,9 @@ dialog::backdrop{background:#062a3399}
 .photo figcaption{font-size:13px;color:var(--mute);margin-top:5px}
 footer{padding-block:6px 40px;font-size:14px;color:var(--mute)}
 footer p{max-width:70ch;margin:0}
+#theme{display:inline-flex;align-items:center;gap:6px;min-height:36px;margin-top:6px}
+#theme:hover{color:var(--ink)}
+#theme svg{width:15px;height:15px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 
 /* variant */
@@ -224,6 +228,7 @@ h1{font-size:clamp(42px,6vw,74px)}
 
 <footer class="wrap">
   <p>Gemaakt door Richard, voor de beachers van <a href="https://thesportbox.nl/" target="_blank" rel="noopener">The Sport Box</a>. Onofficieel: de tijden komen live van Peakz Padel, boeken doe je daar. Foto: The Sport Box. Weer: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>.</p>
+  <button id="theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg><span id="themet">Donkere weergave</span></button>
 </footer>
 
 <dialog id="dlg" aria-labelledby="dlgt">
@@ -652,6 +657,15 @@ $("dcancel").addEventListener("click", () => $("dlg").close());
 $("dshare").addEventListener("click", share);
 $("dlg").addEventListener("click", e => { if (e.target === $("dlg")) $("dlg").close(); });
 $("reload").addEventListener("click", load);
+const root = document.documentElement;
+const themeLabel = () => { $("themet").textContent = root.dataset.theme === "dark" ? "Lichte weergave" : "Donkere weergave"; };
+$("theme").addEventListener("click", () => {
+  const dark = root.dataset.theme !== "dark";
+  if (dark) root.dataset.theme = "dark"; else delete root.dataset.theme;
+  try { localStorage.setItem("beachradar-theme", dark ? "dark" : "light"); } catch {}
+  themeLabel();
+});
+themeLabel();
 $("retry").addEventListener("click", load);
 const step = dir => { const c = $("cal"), w = c.querySelector(".col")?.offsetWidth || 50; c.scrollBy({ left: dir * w * 7, behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); };
 $("prev").addEventListener("click", () => step(-1));
