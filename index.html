@@ -6,7 +6,7 @@
 <title>Beachradar</title>
 <meta name="description" content="Wanneer zijn de beachvolleybalvelden bij Zeehaenkade in Utrecht vrij? Live overzicht voor binnen en buiten.">
 <meta property="og:title" content="Beachradar">
-<meta property="og:description" content="Wanneer zijn de beachvolleybalvelden bij Zeehaenkade in Utrecht vrij? Live overzicht voor binnen en buiten.">
+<meta property="og:description" content="Vrije beachvelden bij The Sport Box, Utrecht">
 <meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
@@ -273,7 +273,9 @@ const durs = o => Object.keys(o).map(Number).sort((a, b) => a - b);
 let saved = {}; try { saved = JSON.parse(localStorage.getItem("beachradar2") || "{}"); } catch {}
 // min: the shortest booking you want (longer is fine too); dur: the duration a tap picks when it fits
 const F = { where: saved.where || "in", dur: saved.dur || 90, min: [60, 90, 120].includes(saved.min) ? saved.min : 90, durs: [],
-  name: typeof saved.name === "string" ? saved.name.slice(0, 30) : "", n: [4, 5, 6].includes(saved.n) ? saved.n : 4 };
+  name: typeof saved.name === "string" ? saved.name.slice(0, 30) : "",
+  // players; the older field n was also stored as 4 when nobody had chosen that, so only a 6 counts as a choice
+  np: [4, 5, 6].includes(saved.np) ? saved.np : saved.n === 6 ? 6 : 5 };
 const setMin = m => { F.min = m; F.durs = [60, 90, 120].filter(x => x >= m); };
 setMin(F.min);
 const minTxt = () => F.min > 60 ? `minstens ${durTxt(F.min)}` : "";
@@ -444,7 +446,10 @@ function also(r, o) {
   const n = g.in.length + g.out.length, mixed = F.where === "all";
   return n ? listNl(["in", "out"].filter(t => g[t].length).map(t => `Veld ${listNl(g[t])}${mixed ? (t === "in" ? " binnen" : " buiten") : ""}`)) + " ook vrij." : "";
 }
-const slotHash = () => day + (sel && sel.key === day ? `_veld${sel.name.replace(/\D/g, "")}_${tl(sel.i).replace(":", "")}_${sel.dur}` : "");
+// short and readable, as it ends up in the group: 19dec-1800-2000-veld2
+const MON = ["jan", "feb", "mrt", "apr", "mei", "jun", "jul", "aug", "sep", "okt", "nov", "dec"];
+const dayHash = d => d.getDate() + MON[d.getMonth()];
+const slotHash = () => dayHash(toDate(day)) + (sel && sel.key === day ? `-${tl(sel.i)}-${tl(sel.i + sel.dur / 30)}`.replaceAll(":", "") + `-veld${sel.name.replace(/\D/g, "")}` : "");
 
 // the bar keeps the same rows before and after a choice, so nothing jumps when you tap a time
 function pickBar(r, o) {
@@ -547,12 +552,21 @@ function closeDay() {
   try { history.replaceState(null, "", location.pathname + location.search); } catch {}
 }
 
-// a shared link can carry a day and a block: #2026-12-22_veld2_1900_90
-const HASH = /^#(\d{4}-\d\d-\d\d)(?:_veld(\d+)_(\d\d)(\d\d)_(60|90|120))?$/;
+// a shared link can carry a day and a block: #19dec-1800-2000-veld2, or as shared before: #2026-12-19_veld2_1800_120
+const HASH = /^#(\d{1,2}[a-z]{3})(?:-(\d\d)(\d\d)-(\d\d)(\d\d)-veld(\d+))?$/, OLDHASH = /^#(\d{4}-\d\d-\d\d)(?:_veld(\d+)_(\d\d)(\d\d)_(60|90|120))?$/;
+function readHash() {
+  let m = HASH.exec(location.hash);
+  if (m) {
+    const d = dayList().find(d => dayHash(d) === m[1]);
+    return d && { key: ymd(d), court: m[6], h: +m[2], m: +m[3], dur: ((m[4] - m[2]) * 60 + (m[5] - m[3]) + 1440) % 1440 };
+  }
+  m = OLDHASH.exec(location.hash);
+  return m && dayList().map(ymd).includes(m[1]) ? { key: m[1], court: m[2], h: +m[3], m: +m[4], dur: +m[5] } : null;
+}
 function fromHash() {
-  const m = HASH.exec(location.hash); if (!m || !dayList().map(ymd).includes(m[1])) return;
-  want = m[2] ? { key: m[1], name: "Veld " + m[2], i: (m[3] - H0) * 2 + (m[4] >= 30 ? 1 : 0), dur: +m[5], why: "" } : null;
-  openDay(m[1]); showCol();
+  const l = readHash(); if (!l) return;
+  want = l.court ? { key: l.key, name: "Veld " + l.court, i: (l.h - H0) * 2 + (l.m >= 30 ? 1 : 0), dur: l.dur, why: "" } : null;
+  openDay(l.key); showCol();
   if (applyWant()) { renderAll(); showCol(); reveal(); }
 }
 // once that day is in, show the block from the link, widening the filters if they would hide it
@@ -581,17 +595,16 @@ const rowAt = (ln, y) => { const b = ln.getBoundingClientRect(); return (y - b.t
 const idxAt = (ln, y) => +ln.dataset.r0 + Math.floor(rowAt(ln, y));
 
 function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("on"), 2400); }
-// the message follows how the group posts: a day line, then a numbered list with your own name first
+// the message follows how the group posts: a day line (bold in WhatsApp), then a numbered list with your own name first
 function msg() {
   const r = calc(day), o = selCourt(r); if (!o) return "";
   const c = o.c, n = Math.round((toDate(day) - today0()) / 864e5), dl = fLong.format(toDate(day));
-  const page = location.protocol.startsWith("http") ? location.href.split("#")[0] + "#" + slotHash() : link(day, c.type, sel.dur);
-  return `${n === 0 ? "Vandaag - " : n === 1 ? "Morgen - " : ""}${dl[0].toUpperCase() + dl.slice(1)} ${tl(sel.i)} - ${tl(sel.i + sel.dur / 30)}\n`
-    + Array.from({ length: F.n }, (_, i) => `${i + 1}. ${i === 0 && F.name ? F.name : ".."}`).join("\n") + `\n${page}`;
+  return `*${n === 0 ? "Vandaag - " + dl : n === 1 ? "Morgen - " + dl : dl[0].toUpperCase() + dl.slice(1)} ${tl(sel.i)} - ${tl(sel.i + sel.dur / 30)}*\n${c.type === "in" ? "Binnen" : "Buiten"}\n\n`
+    + Array.from({ length: F.np }, (_, i) => `${i + 1}. ${i === 0 && F.name ? F.name : ".."}`).join("\n") + `\n\nVia beachradar.nl/#${slotHash()}`;
 }
 function preview() {
-  $("pv").textContent = msg();
-  document.querySelectorAll("#np button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.n === F.n)));
+  $("pv").innerHTML = esc(msg()).replace(/^\*(.*)\*/, "<b>$1</b>");   // bold, as the group will see it
+  document.querySelectorAll("#np button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.n === F.np)));
 }
 function openShare() {
   if (!msg()) return;
@@ -719,7 +732,7 @@ $("day").addEventListener("click", e => {
 $("veil").addEventListener("click", closeDay);
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("dlg").open) closeDay(); });
 $("nm").addEventListener("input", e => { F.name = e.target.value.trim(); save(); preview(); });
-$("np").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; F.n = +b.dataset.n; save(); preview(); });
+$("np").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; F.np = +b.dataset.n; save(); preview(); });
 $("dcancel").addEventListener("click", () => $("dlg").close());
 $("dshare").addEventListener("click", share);
 $("dlg").addEventListener("click", e => { if (e.target === $("dlg")) $("dlg").close(); });
