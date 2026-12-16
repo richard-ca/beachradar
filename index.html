@@ -143,6 +143,12 @@ h2{font:700 26px/1.1 "Barlow Condensed",Barlow,sans-serif;margin:0}
 .sb{background:var(--coral);color:#0b2f38;box-shadow:0 0 0 2px var(--ink);z-index:1;font-weight:700}
 .st{position:absolute;left:0;right:0;top:calc(var(--i)*var(--hd));height:var(--hd);z-index:2;border-radius:6px}
 .st:focus-visible{outline-offset:-3px;box-shadow:none}
+/* the chosen block: drag it to move, drag the grip at its lower edge for the duration; everything else in a lane scrolls */
+.mv,.rz{position:absolute;left:0;right:0;z-index:2;touch-action:none}
+.mv{top:calc(var(--i)*var(--hd));height:calc(var(--n)*var(--hd));cursor:grab}
+.rz{top:calc((var(--i) + var(--n))*var(--hd) - 12px);height:44px;cursor:ns-resize}
+.rz::after{content:"";position:absolute;left:50%;top:4px;width:24px;height:3px;margin-left:-12px;border-radius:2px;background:#0b2f38;opacity:.55}
+.mv.on{cursor:grabbing}
 .pick{position:sticky;bottom:0;z-index:2;background:var(--card);margin-inline:-20px;padding:12px 20px 14px;border-top:2px solid var(--dune);display:grid;gap:8px}
 .prow{display:flex;gap:8px 12px;align-items:center;justify-content:space-between}
 .pt{flex:1;font:800 clamp(25px,7vw,30px)/1 "Barlow Condensed",sans-serif;white-space:nowrap}
@@ -273,7 +279,7 @@ setMin(F.min);
 const minTxt = () => F.min > 60 ? `minstens ${durTxt(F.min)}` : "";
 const save = () => { try { localStorage.setItem("beachradar2", JSON.stringify(F)); } catch {} };
 const data = {}, memo = new Map();
-let loaded = false, everLoaded = false, lastLoad = 0, day = null, picked = false, sel = null, drag = null, skipClick = false, want = null, hashOn = false;
+let loaded = false, everLoaded = false, lastLoad = 0, day = null, picked = false, sel = null, drag = null, grab = null, skipClick = false, want = null, hashOn = false;
 
 const today0 = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
 const dayList = () => Array.from({ length: DAYS + 1 }, (_, i) => { const d = today0(); d.setDate(d.getDate() + i); return d; });
@@ -440,7 +446,19 @@ function also(r, o) {
 }
 const slotHash = () => day + (sel && sel.key === day ? `_veld${sel.name.replace(/\D/g, "")}_${tl(sel.i).replace(":", "")}_${sel.dur}` : "");
 
+// the bar keeps the same rows before and after a choice, so nothing jumps when you tap a time
+function pickBar(r, o) {
+  const c = o?.c, ds = c?.s[sel.i];
+  const info = !o ? `Tik op een vrij blok in een veld${matchMedia("(pointer:fine)").matches ? ", of sleep voor de duur" : ""}.`
+    : `${esc(c.name)} ${c.type === "in" ? "binnen" : "buiten"}, ${eur.format(ds[sel.dur])}. ` + (sel.why ? esc(sel.why) : also(r, o) || (r.cs.length > 1 ? "Geen ander veld vrij." : ""));
+  return `<div class="pick"><div class="prow"><b class="pt">${o ? `${tl(sel.i)}–${tl(sel.i + sel.dur / 30)}` : "Kies een tijd"}</b>
+    <div class="seg" id="durs" role="group" aria-label="Speelduur">${[60, 90, 120].map(m => `<button data-d="${m}" aria-pressed="${!!o && m === sel.dur}"${!o || ds[m] == null ? " disabled" : ""}>${durTxt(m)}</button>`).join("")}</div></div>
+    <p class="pinfo">${info}</p>
+    <div class="acts"><button class="sh" id="share"${o ? "" : " disabled"}>Deel in de groep</button>${o ? `<a class="cta" href="${link(day, c.type, sel.dur)}" target="_blank" rel="noopener">Boek bij Peakz</a>` : `<a class="cta" aria-disabled="true">Boek bij Peakz</a>`}</div></div>`;
+}
+
 function renderDay() {
+  if (grab) { grab.stale = true; return; }   // a finger keeps hold of the element it started on, so leave the DOM alone until it lets go
   const el = $("day"), r = calc(day), d = toDate(day), y = el.scrollTop;
   const o = selCourt(r); if (!o && sel?.key === day && data[day] !== undefined) sel = null;
   const days = dayList().map(ymd), at = days.indexOf(day);
@@ -460,18 +478,12 @@ function renderDay() {
         bl += `<i class="fb" style="--i:${i - r0};--n:${j - i}">${tl(i)}–<wbr>${tl(j)}</i>`; i = j; }
       if (p === o) bl += `<i class="sb" style="--i:${sel.i - r0};--n:${sel.dur / 30}">${tl(sel.i)}–<wbr>${tl(sel.i + sel.dur / 30)}</i>`;
       for (const i of p.ok) if (i >= r0 && i < r1) bl += `<button class="st" data-i="${i}" style="--i:${i - r0}" aria-label="${esc(p.c.name)}, ${tl(i)}" aria-pressed="${p === o && sel.i === i}"></button>`;
+      if (p === o) { const at = `style="--i:${sel.i - r0};--n:${sel.dur / 30}" aria-hidden="true"`; bl += `<span class="mv" ${at}></span>${durs(o.c.s[sel.i]).length > 1 ? `<span class="rz" ${at}></span>` : ""}`; }
       const gap = ci && r.cs[ci - 1].c.type !== p.c.type ? " gap" : "";
       h += `<div class="lc${gap}"><div class="lh"><b>${esc(p.c.name)}</b><small>${p.c.type === "in" ? "binnen" : "buiten"}</small></div><div class="ln" data-c="${ci}" data-r0="${r0}" data-r="${R}" role="group" aria-label="${esc(p.c.name)}">${bl}</div></div>`;
     });
     h += `</div>`;
-    // the bar keeps the same rows before and after a choice, so nothing jumps when you tap a time
-    const c = o?.c, ds = c?.s[sel.i];
-    const info = !o ? `Tik op een vrij blok in een veld${matchMedia("(pointer:fine)").matches ? ", of sleep voor de duur" : ""}.`
-      : `${esc(c.name)} ${c.type === "in" ? "binnen" : "buiten"}, ${eur.format(ds[sel.dur])}. ` + (sel.why ? esc(sel.why) : also(r, o) || (r.cs.length > 1 ? "Geen ander veld vrij." : ""));
-    h += `<div class="pick"><div class="prow"><b class="pt">${o ? `${tl(sel.i)}–${tl(sel.i + sel.dur / 30)}` : "Kies een tijd"}</b>
-      <div class="seg" id="durs" role="group" aria-label="Speelduur">${[60, 90, 120].map(m => `<button data-d="${m}" aria-pressed="${!!o && m === sel.dur}"${!o || ds[m] == null ? " disabled" : ""}>${durTxt(m)}</button>`).join("")}</div></div>
-      <p class="pinfo">${info}</p>
-      <div class="acts"><button class="sh" id="share"${o ? "" : " disabled"}>Deel in de groep</button>${o ? `<a class="cta" href="${link(day, c.type, sel.dur)}" target="_blank" rel="noopener">Boek bij Peakz</a>` : `<a class="cta" aria-disabled="true">Boek bij Peakz</a>`}</div></div>`;
+    h += pickBar(r, o);
   }
   el.innerHTML = h; el.scrollTop = y;
   el.style.setProperty("--dt", el.querySelector(".dtop").offsetHeight + "px");
@@ -510,6 +522,7 @@ function modal() {
   return on;
 }
 function openDay(key) {
+  grab = null;
   if (key !== day) sel = null;
   day = key; picked = true; renderCal(); renderDay();
   document.documentElement.classList.add("open"); $("day").scrollTop = 0;
@@ -528,6 +541,7 @@ function stepDay(dir) {
 }
 function closeDay() {
   const was = modal();
+  if (grab) { grab = null; renderDay(); }
   document.documentElement.classList.remove("open"); hashOn = false; modal();
   if (was) $("cal").querySelector(".col.sel")?.focus({ preventScroll: true });
   try { history.replaceState(null, "", location.pathname + location.search); } catch {}
@@ -563,7 +577,8 @@ function pickAt(ci, idx) {
   sel = { key: day, name: o.c.name, i: a, dur, why: a !== idx ? `Starten kan om ${tl(a)}, niet om ${tl(idx)}.` : dur !== F.dur && F.durs.includes(F.dur) ? `${durTxt(F.dur)} past hier niet.` : "" };
   return { o, a, ds: durs(o.c.s[a]) };
 }
-const idxAt = (ln, y) => { const b = ln.getBoundingClientRect(); return +ln.dataset.r0 + Math.floor((y - b.top) / (b.height / +ln.dataset.r)); };
+const rowAt = (ln, y) => { const b = ln.getBoundingClientRect(); return (y - b.top) / (b.height / +ln.dataset.r); };
+const idxAt = (ln, y) => +ln.dataset.r0 + Math.floor(rowAt(ln, y));
 
 function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("on"), 2400); }
 // the message follows how the group posts: a day line, then a numbered list with your own name first
@@ -618,7 +633,59 @@ async function load() {
 $("f-where").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; F.where = b.dataset.v; save(); autoDay(); renderAll(); });
 $("f-dur").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; setMin(+b.dataset.d); save(); autoDay(); renderAll(); });
 $("cal").addEventListener("click", e => { const c = e.target.closest(".col"); if (!c) return; openDay(c.dataset.k); if (!wide()) return; $("cal").querySelector(".col.sel")?.focus({ preventScroll: true }); });
+// move the chosen block, or change its duration with the grip: it only ever rests on something you can book
 $("day").addEventListener("pointerdown", e => {
+  const t = e.target.closest(".mv,.rz"), ln = t?.closest(".ln"), o = ln && selCourt(calc(day));
+  if (!o || grab || !e.isPrimary || e.button) return;
+  const size = t.matches(".rz");
+  grab = { id: e.pointerId, t, ln, o, size, y0: e.clientY, y: e.clientY, at: rowAt(ln, e.clientY), i: sel.i, dur: sel.dur, why: sel.why, moved: false,
+    to: size ? durs(o.c.s[sel.i]) : o.ok.filter(i => o.c.s[i][sel.dur] != null) };
+  t.setPointerCapture(e.pointerId);
+});
+const nearest = (a, v, cur) => a.reduce((b, x) => Math.abs(x - v) < Math.abs(b - v) ? x : b, cur);
+function moveGrab() {
+  const g = grab, d = rowAt(g.ln, g.y) - g.at;
+  const i = g.size ? g.i : nearest(g.to, g.i + d, sel.i), dur = g.size ? nearest(g.to, g.dur + d * 30, sel.dur) : g.dur;
+  if (i === sel.i && dur === sel.dur) return;
+  sel.i = i; sel.dur = dur; sel.why = "";
+  g.ln.querySelectorAll(".sb,.mv,.rz").forEach(n => { n.style.setProperty("--i", i - g.ln.dataset.r0); n.style.setProperty("--n", dur / 30); });
+  g.ln.querySelector(".sb").innerHTML = `${tl(i)}–<wbr>${tl(i + dur / 30)}`;
+  $("day").querySelector(".pick").outerHTML = pickBar(calc(day), g.o);
+}
+// near the upper or lower edge the day scrolls along
+function edgeScroll(g) {
+  if (grab !== g) return;
+  const el = $("day"), e = el.getBoundingClientRect(), top = e.top + el.querySelector(".dtop").offsetHeight + 70, bot = e.bottom - el.querySelector(".pick").offsetHeight - 26;
+  const v = g.y < top && g.y < g.y0 ? g.y - top : g.y > bot && g.y > g.y0 ? g.y - bot : 0;
+  if (v && (g.size ? sel.dur : sel.i) !== g.to.at(v < 0 ? 0 : -1)) { el.scrollTop += Math.sign(v) * Math.min(10, 1 + Math.abs(v) / 5); moveGrab(); }
+  requestAnimationFrame(() => edgeScroll(g));
+}
+document.addEventListener("pointermove", e => {
+  if (!grab || e.pointerId !== grab.id) return;
+  grab.y = e.clientY;
+  if (!grab.moved) {
+    if (Math.abs(grab.y - grab.y0) < 6) return;   // still a tap
+    grab.moved = true; grab.t.classList.add("on"); edgeScroll(grab);
+  }
+  moveGrab();
+});
+function endGrab(e) {
+  const g = grab; if (!g || e.pointerId !== g.id) return;
+  grab = null;
+  if (e.type === "pointercancel") Object.assign(sel, { i: g.i, dur: g.dur, why: g.why });
+  else if (g.moved) {
+    skipClick = true; setTimeout(() => { skipClick = false; }, 0);
+    if (sel.dur !== g.dur) { F.dur = sel.dur; save(); }
+  } else {   // a tap: the click that follows picks the time under the finger, so keep the element until then
+    if (g.stale) setTimeout(renderSoon, 400);
+    return;
+  }
+  renderAll(); reveal();
+}
+document.addEventListener("pointerup", endGrab);
+document.addEventListener("pointercancel", endGrab);
+$("day").addEventListener("pointerdown", e => {
+  if (grab) return;
   const ln = e.target.closest(".ln"); if (!ln || e.pointerType !== "mouse" || e.button) return;
   const p = pickAt(+ln.dataset.c, idxAt(ln, e.clientY)); skipClick = true;
   if (p) { const b = ln.getBoundingClientRect(); drag = { ...p, top: b.top, hd: b.height / +ln.dataset.r, r0: +ln.dataset.r0, moved: false }; }
