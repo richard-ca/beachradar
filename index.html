@@ -18,14 +18,14 @@
   --dune:light-dark(#e9d8b4,#124a56);
   --sea:#00697a;
   --ink:light-dark(#0b2f38,#f3ead6);
-  --mute:light-dark(#6b6552,#93b3b6);
+  --mute:light-dark(#645e4b,#9fbfc2);
   --sun:#ffc81e;
   --coral:#ff5f3a;
-  --l1:light-dark(#86d9ce,#2a8a92);--l1t:light-dark(#0b2f38,#f3fbfa);--l1b:light-dark(#008996,transparent);
+  --l1:light-dark(#c6e8e2,#1b6770);--l1t:light-dark(#0b2f38,#e6f5f3);--l1b:light-dark(rgb(0 105 122/.32),rgb(111 217 205/.3));
   --cloud:light-dark(#6f8d94,#e3ecee);--drop:light-dark(#1c6fd6,#62b6ff);
-  --l2:light-dark(#008996,#6fd9cd);--l2t:light-dark(#fff,#062a33);
-  --night:light-dark(rgb(16 82 112/.27),rgb(0 0 0/.46));--dusk:light-dark(rgb(16 82 112/.12),rgb(0 0 0/.22));--grid:light-dark(rgb(11 47 56/.11),rgb(243 234 214/.1));
-  --l3:light-dark(#0b2f38,#f3ead6);--l3t:light-dark(#ffc81e,#062a33);
+  --l2:light-dark(#48a9aa,#43aaab);--l2t:light-dark(#0b2f38,#062a33);--free:light-dark(#00775f,#7ee3c4);--shut:light-dark(rgb(11 47 56/.075),rgb(0 0 0/.24));
+  --night:light-dark(rgb(16 82 112/.12),rgb(0 0 0/.3));--dusk:light-dark(rgb(16 82 112/.06),rgb(0 0 0/.15));--grid:light-dark(rgb(11 47 56/.11),rgb(243 234 214/.1));
+  --l3:light-dark(#2a6571,#e8dec6);--l3t:light-dark(#ffd23f,#062a33);
 }
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -81,7 +81,13 @@ h2{font:700 26px/1.1 "Barlow Condensed",Barlow,sans-serif;margin:0}
 .key{display:flex;gap:2px 12px;flex-wrap:wrap;align-items:center;font-size:14px;margin:8px 0 6px}
 #stxt{margin-left:auto;color:var(--mute)}
 .key i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:5px}
-.key i.l0{background:var(--card);box-shadow:inset 0 0 0 1px var(--mute)}
+.key i.l0{background:var(--card);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--mute) 60%,transparent)}
+.key i.lx{background:var(--shut);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--mute) 35%,transparent)}
+.key .k0{font-weight:700;color:var(--free)}
+#k-shut{color:var(--mute)}
+.note{margin:0 0 8px;font-size:14px;color:var(--mute);display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center}
+.note[hidden]{display:none}
+.note button{font-weight:700;color:var(--ink);text-decoration:underline;text-underline-offset:3px;min-height:32px}
 .nav{display:none;gap:6px;align-items:center}
 @media(min-width:620px){.nav{display:flex}}
 #rng{font:600 16px/1 "Barlow Condensed",sans-serif;color:var(--mute);white-space:nowrap;margin-right:4px}
@@ -121,7 +127,17 @@ h2{font:700 26px/1.1 "Barlow Condensed",Barlow,sans-serif;margin:0}
 .col.fail .strip{background:none;outline:2px dashed var(--mute);outline-offset:-2px}
 .b{position:absolute;left:4px;right:4px;top:calc(var(--i)*var(--h));height:calc(var(--n)*var(--h));font:600 13px/var(--h) "Barlow Condensed",sans-serif;font-style:normal;white-space:nowrap;overflow:hidden}
 .b.s{border-top-left-radius:6px;border-top-right-radius:6px}.b.e{border-bottom-left-radius:6px;border-bottom-right-radius:6px}
-.l1{background:var(--l1);color:var(--l1t);box-shadow:inset 0 0 0 1.5px var(--l1b)}.l2{background:var(--l2);color:var(--l2t)}.l3{background:var(--l3);color:var(--l3t)}
+.b.past{left:0;right:0;background:var(--shut)}.b.fr{color:var(--free);font-weight:700}
+.b.l3{letter-spacing:.02em}
+.l3{background:var(--l3);color:var(--l3t)}
+/* one scale of ink, from full (solid) to free (empty): something free = stripes of the same ink, fewer the more is free */
+.l2,.l1{--k:var(--l3);color:var(--ink);background:repeating-linear-gradient(135deg,var(--k) 0 var(--w),transparent 0 6px);
+  box-shadow:inset var(--e) 0 var(--k),inset calc(-1*var(--e)) 0 var(--k),inset 0 var(--bt,0) var(--k),inset 0 calc(-1*var(--bb,0px)) var(--k)}
+.l2{--w:2.2px;--e:1.5px}
+.l1{--w:1.1px;--e:1px;--k:color-mix(in srgb,var(--l3) 80%,transparent)}
+.b.l2.s,.b.l1.s{--bt:var(--e)}.b.l2.e,.b.l1.e{--bb:var(--e)}
+.key i.l2,.key i.l1{--bt:var(--e);--bb:var(--e)}
+.b.l2 span,.b.l1 span{background:var(--card);border-radius:4px;padding:0 3px;box-shadow:0 0 0 1px var(--card)}
 
 /* day view */
 #day{background:var(--card);border-radius:20px;padding:0 20px;display:grid;gap:12px;align-content:start}
@@ -151,8 +167,12 @@ h2{font:700 26px/1.1 "Barlow Condensed",Barlow,sans-serif;margin:0}
 .lh small{font-size:13px;color:var(--mute)}
 .ln{position:relative;height:calc(var(--r)*var(--hd));border-radius:10px;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none;
   background:repeating-linear-gradient(to bottom,var(--grid) 0 1px,transparent 1px calc(var(--hd)*2))}
-.fb,.sb{position:absolute;left:4px;right:4px;top:calc(var(--i)*var(--hd) + 1px);height:calc(var(--n)*var(--hd) - 2px);border-radius:8px;pointer-events:none;font:600 15px/1.1 "Barlow Condensed",sans-serif;font-style:normal;padding:5px 6px;overflow:hidden}
-.fb{background:var(--l1);color:var(--l1t);box-shadow:inset 0 0 0 1.5px var(--l1b)}
+.fb,.bb,.sb,.xb{position:absolute;left:4px;right:4px;top:calc(var(--i)*var(--hd) + 1px);height:calc(var(--n)*var(--hd) - 2px);border-radius:8px;pointer-events:none;font:600 15px/1.1 "Barlow Condensed",sans-serif;font-style:normal;padding:5px 6px;overflow:hidden}
+.fb{color:var(--free);font-weight:700;padding-top:6px}
+.bb{background:var(--l3);color:var(--l3t);font-size:14px;letter-spacing:.02em}
+.xb{left:0;right:0;top:calc(var(--i)*var(--hd));height:calc(var(--n)*var(--hd));border-radius:0;background:var(--shut)}
+.ln .xb:first-child{border-radius:10px 10px 0 0}
+.st:hover{background:color-mix(in srgb,var(--free) 13%,transparent)}
 .sb{background:var(--coral);color:#0b2f38;box-shadow:0 0 0 2px var(--ink);z-index:1;font-weight:700}
 .st{position:absolute;left:0;right:0;top:calc(var(--i)*var(--hd));height:var(--hd);z-index:2;border-radius:6px}
 .st:focus-visible{outline-offset:-3px;box-shadow:none}
@@ -241,7 +261,8 @@ h1{font-size:clamp(42px,6vw,74px)}
         <div class="nav"><span id="rng"></span><button id="prev" aria-label="Eerdere dagen">‹</button><button id="next" aria-label="Latere dagen">›</button></div>
         <button id="reload"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 4v7h-7"/></svg>Ververs</button>
       </div>
-      <p class="key"><span><i class="l1"></i>1 veld vrij</span><span><i class="l2"></i>2 velden</span><span id="k3"><i class="l3"></i><span id="k3t">3+</span></span><span><i class="l0"></i>vol</span><span id="stxt" role="status"></span></p>
+      <p class="key"><span class="k0"><i class="l0"></i><span id="k3t">beide vrij</span></span><span id="k3"><i class="l1"></i>2 vrij</span><span id="k-one"><i class="l2"></i>1 vrij</span><span id="k-full"><i class="l3"></i>vol</span><span id="k-shut"><i class="lx"></i>dicht</span><span id="stxt" role="status"></span></p>
+      <p class="note" id="note" hidden></p>
       <p class="err" id="err" role="alert" hidden>De velden konden niet worden opgehaald. <button id="retry">Probeer opnieuw</button></p>
       <div class="cal" id="cal"></div>
     </section>
@@ -410,10 +431,11 @@ async function fetchDay(key) {
   const courts = [];
   for (const c of (await r.json())[0]?.inventoryItemsTimeSlots ?? []) {
     const type = TYPES[c.inventoryItemType?.id]; if (!type) continue;
-    const court = { name: "Veld " + (String(c.name).match(/\d+/)?.[0] ?? "?"), full: String(c.name), type, s: {} };   // s[startIdx][duration] = price
+    const court = { name: "Veld " + (String(c.name).match(/\d+/)?.[0] ?? "?"), full: String(c.name), type, s: {}, open: Array(T + 1).fill(false) };   // s[startIdx][duration] = price
     for (const sl of c.timeSlots) {
-      if (!sl.isAvailable) continue;
       const d = new Date(sl.startTime), i = (d.getHours() - H0) * 2 + (d.getMinutes() >= 30 ? 1 : 0);
+      for (let j = Math.max(i, 0); j < i + sl.duration / 30 && j <= T; j++) court.open[j] = true;
+      if (!sl.isAvailable) continue;
       (court.s[i] ??= {})[sl.duration] = sl.price;
     }
     courts.push(court);
@@ -439,7 +461,8 @@ function calc(key) {
     return { c, free, ok };
   });
   F.durs.forEach(m => cnt[m].forEach((v, i) => { for (let j = i; v && j < i + m / 30 && j <= T; j++) lev[j] = Math.max(lev[j], v); }));
-  const r = { cs, lev, first: Math.min(...cs.map(o => o.ok[0] ?? Infinity)) };
+  const open = lev.map((_, j) => cs.some(o => o.c.open[j]));
+  const r = { cs, lev, open, first: Math.min(...cs.map(o => o.ok[0] ?? Infinity)) };
   memo.set(key, r); return r;
 }
 
@@ -447,7 +470,7 @@ function renderHead() {
   document.querySelectorAll("#f-dur button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.d === F.min)));
   document.querySelectorAll("#f-where button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === F.where)));
   $("k3").hidden = F.where === "in";
-  $("k3t").textContent = F.where === "out" ? L("3 velden", "3 courts") : L("3 of meer", "3 or more");
+  $("k3t").textContent = F.where === "out" ? L("alle 3 vrij", "all 3 free") : F.where === "in" ? L("beide vrij", "both free") : L("3+ vrij", "3+ free");
 }
 
 function renderCal() {
@@ -456,19 +479,40 @@ function renderCal() {
   dayList().forEach((d, idx) => {
     const key = ymd(d), r = calc(key), w = wx[key];
     let cells = "";
-    if (r) for (let i = A; i < T;) {
-      const L = Math.min(r.lev[i], 3); if (!L) { i++; continue; }
-      let j = i + 1; while (j < T && Math.min(r.lev[j], 3) === L) j++;
-      const s = i === A || !r.lev[i - 1], e = j >= T || !r.lev[j];
-      cells += `<i class="b l${L}${s ? " s" : ""}${e ? " e" : ""}" style="--i:${i - A};--n:${j - i}">${s ? tl(i) : ""}</i>`;
-      i = j;
+    if (r) {
+      // inverted, like any calendar: a block is (partly) taken, white space is free
+      // closed (no slots at all) and past half hours get the same quiet wash: not booked, just not playable
+      // "full" counts against the courts open at that hour: late at night only the hall is open
+      const capAt = i => Math.min(3, r.cs.filter(o => o.c.open[i]).length), past = i => isPast(key, i) || !r.open[i], lv = i => past(i) ? -1 : Math.min(r.lev[i], capAt(i)), busy = i => i >= A && i < T && lv(i) >= 0 && lv(i) < capAt(i);
+      for (let i = A; i < T;) {
+        const v = lv(i); let j = i + 1; while (j < T && lv(j) === v) j++;
+        const s = !busy(i - 1), e = !busy(j);
+        // time label where something becomes bookable after a full stretch (or after "now")
+        // and a full stretch says so itself, so nobody needs the legend for the darkest block
+        const lab = v > 0 && (i === A || lv(i - 1) <= 0) ? tl(i) : v === 0 && j - i >= 2 ? L("vol", "full") : "";
+        if (v < 0) cells += `<i class="b past" style="--i:${i - A};--n:${j - i}"></i>`;
+        else if (v < capAt(i)) cells += `<i class="b l${3 - v}${s ? " s" : ""}${e ? " e" : ""}" style="--i:${i - A};--n:${j - i}">${lab && `<span>${lab}</span>`}</i>`;
+        else if (lab) cells += `<i class="b fr" style="--i:${i - A};--n:${j - i}">${lab}</i>`;
+        i = j;
+      }
     }
     const cls = ["col", idx === 0 && "today", key === day && "sel", d.getDay() === 1 && idx && "mon", d.getDay() % 6 === 0 && "we", data[key] === undefined && "load", data[key] === null && "fail"].filter(Boolean).join(" ");
     h += `<button class="${cls}" data-k="${key}" aria-label="${esc(fLong.format(d))}${r && r.first < Infinity ? L(", vrij vanaf ", ", free from ") + tl(r.first) : data[key] ? L(", niets vrij", ", nothing free") : data[key] === null ? L(", niet opgehaald", ", not loaded") : ""}${w ? ", " + wxLine(w) : ""}">
       <span class="dh"><small>${fWd.format(d)}</small><b>${d.getDate()}</b>${w ? `${wxIcon(w.code)}<u aria-hidden="true">${w.t}°</u>` : ""}</span>
       <span class="lane" style="--r:${R}"><span class="strip" style="--sky:${sky(key, "--h", 0, 8)}"></span>${cells}</span></button>`;
   });
-  cal.innerHTML = h; cal.scrollLeft = x; navState();
+  cal.innerHTML = h; cal.scrollLeft = x; navState(); note();
+}
+// "All" in winter: the outdoor courts are nearly always free, so the calendar looks empty. Correct, but say why.
+function note() {
+  const el = $("note"); let o = 0, on = 0, ib = 0, io = 0;
+  if (F.where === "all") for (const k of Object.keys(data)) for (const c of data[k]?.courts ?? []) for (let i = 0; i < T; i++) {
+    if (!c.open[i] || isPast(k, i)) continue;
+    const f = Object.keys(c.s).some(a => a <= i && Object.keys(c.s[a]).some(m => i < +a + m / 30));
+    if (c.type === "out") { on++; o += f; } else { io++; ib += !f; }
+  }
+  el.hidden = !(on > 200 && o / on > .85 && io && ib / io > .15);
+  if (!el.hidden) el.innerHTML = `<span>${L("Buiten is bijna alles vrij, daarom blijft de kalender leeg.", "Outdoors is almost all free, which is why the calendar stays empty.")}</span><button data-v="in">${L("Hoe druk is het binnen?", "How busy is it indoors?")}</button>`;
 }
 
 // label for the visible range of days, and whether you can scroll further
@@ -513,7 +557,7 @@ const slotHash = () => dayHash(toDate(day)) + (sel && sel.key === day ? `-${tl(s
 // the bar keeps the same rows before and after a choice, so nothing jumps when you tap a time
 function pickBar(r, o) {
   const c = o?.c, ds = c?.s[sel.i];
-  const info = !o ? L("Tik op een vrij blok in een veld", "Tap a free block on a court") + (matchMedia("(pointer:fine)").matches ? L(", of sleep voor de duur", ", or drag to set the duration") : "") + "."
+  const info = !o ? L("Tik op een open plek in een veld", "Tap an open spot on a court") + (matchMedia("(pointer:fine)").matches ? L(", of sleep voor de duur", ", or drag to set the duration") : "") + "."
     : `${esc(court(c.name))} ${inOut(c.type)}, ${eur.format(ds[sel.dur])}. ` + (sel.why ? esc(sel.why) : also(r, o) || (r.cs.length > 1 ? L("Geen ander veld vrij.", "No other court free.") : ""));
   return `<div class="pick"><div class="prow"><b class="pt">${o ? `${tl(sel.i)}–${tl(sel.i + sel.dur / 30)}` : L("Kies een tijd", "Pick a time")}</b>
     <div class="seg" id="durs" role="group" aria-label="${L("Speelduur", "Duration")}">${[60, 90, 120].map(m => `<button data-d="${m}" aria-pressed="${!!o && m === sel.dur}"${!o || ds[m] == null ? " disabled" : ""}>${durTxt(m)}</button>`).join("")}</div></div>
@@ -540,9 +584,13 @@ function renderDay() {
       return `<i>${on ? sunTag(...on, "hr") : pad(hr) + ":00"}${w ? `<br>${wxIcon(w.code, w.night)}<b>${Math.round(w.t)}°</b>` : ""}${under ? sunTag(...under) : ""}</i>`; }).join("")}</div>`;
     r.cs.forEach((p, ci) => {
       const out = p.c.type === "out";
+      // same language as the calendar: a block is taken, open space is free, the wash is closed or past
+      const st = i => p.free[i] ? 0 : !p.c.open[i] || isPast(day, i) ? 2 : 1;
       let bl = "";
-      for (let i = r0; i < r1;) { if (!p.free[i]) { i++; continue; } let j = i; while (j <= T && p.free[j]) j++;
-        bl += `<i class="fb" style="--i:${i - r0};--n:${j - i}">${tl(i)}–<wbr>${tl(j)}</i>`; i = j; }
+      for (let i = r0; i < r1;) { const v = st(i); let j = i + 1; while (j < r1 && st(j) === v) j++;
+        const at = `style="--i:${i - r0};--n:${j - i}"`;
+        bl += v === 0 ? `<i class="fb" ${at}>${tl(i)}–<wbr>${tl(j)}</i>` : v === 1 ? `<i class="bb" ${at}>${j - i >= 2 ? L("bezet", "booked") : ""}</i>` : `<i class="xb" ${at}></i>`;
+        i = j; }
       if (p === o) bl += `<i class="sb" style="--i:${sel.i - r0};--n:${sel.dur / 30}">${tl(sel.i)}–<wbr>${tl(sel.i + sel.dur / 30)}</i>`;
       for (const i of p.ok) if (i >= r0 && i < r1) bl += `<button class="st" data-i="${i}" style="--i:${i - r0}" aria-label="${esc(court(p.c.name))}, ${tl(i)}" aria-pressed="${p === o && sel.i === i}"></button>`;
       if (p === o) { const at = `style="--i:${sel.i - r0};--n:${sel.dur / 30}" aria-hidden="true"`; bl += `<span class="mv" ${at}></span>${durs(o.c.s[sel.i]).length > 1 ? `<span class="rz" ${at}></span>` : ""}`; }
@@ -708,6 +756,7 @@ async function load() {
   tell(() => !bad ? L("Bijgewerkt ", "Updated ") + now : at ? L("Verversen lukte niet, dit zijn de gegevens van ", "Refreshing failed, showing data from ") + at : bad < total ? bad + L(" dagen niet opgehaald", bad > 1 ? " days not loaded" : " day not loaded") : "");
 }
 
+$("note").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; F.where = b.dataset.v; save(); autoDay(); renderAll(); });
 $("f-where").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; F.where = b.dataset.v; save(); autoDay(); renderAll(); });
 $("f-dur").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; setMin(+b.dataset.d); save(); autoDay(); renderAll(); });
 $("cal").addEventListener("click", e => { const c = e.target.closest(".col"); if (!c) return; openDay(c.dataset.k); if (!wide()) return; $("cal").querySelector(".col.sel")?.focus({ preventScroll: true }); });
@@ -822,7 +871,7 @@ const FIXED = [
   ["#f-where", "aria-label", "Indoor or outdoor"], ["#f-where [data-v=in]", "", "Indoor"], ["#f-where [data-v=out]", "", "Outdoor"], ["#f-where [data-v=all]", "", "All"],
   ["#f-dur", "aria-label", "Minimum duration"], ...[[60, "1"], [90, "1.5"], [120, "2"]].flatMap(([d, t]) => [[`#f-dur [data-d="${d}"]`, "", t + "h"], [`#f-dur [data-d="${d}"]`, "aria-label", `at least ${t} hour${t === "1" ? "" : "s"}`]]),
   [".chead h2", "", "Pick a day"], ["#prev", "aria-label", "Earlier days"], ["#next", "aria-label", "Later days"], ["#reload", "", "Refresh"],
-  [".key span:nth-child(1)", "", "1 court free"], [".key span:nth-child(2)", "", "2 courts"], [".key span:nth-child(4)", "", "full"],
+  ["#k-full", "", "full"], ["#k-one", "", "1 free"], ["#k3", "", "2 free"], ["#k-shut", "", "closed"],
   ["#err", "", "The courts could not be loaded. "], ["#retry", "", "Try again"], ["#day", "aria-label", "Day"],
   ["footer p", "html", `Made by Richard, for the beachers of <a href="https://thesportbox.nl/" target="_blank" rel="noopener">The Sport Box</a>. Unofficial: times come live from Peakz Padel, and that is where you book. Photo: The Sport Box. Weather: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>.`],
   ["#dlgt", "", "Message for the group"], ["label[for=nm]", "", "Name"], ["#nm", "placeholder", "Goes on number 1"], ["#l-np", "", "Players"], ["#dcancel", "", "Cancel"], ["#dshare", "", "Share"],
